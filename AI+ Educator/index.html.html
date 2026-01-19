@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI+ Educator | Complete Program</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gold: #C5A028;
+      --gold-light: #F3E5AB;
+      --dark: #0f0f0f;
+      --dark-soft: #1a1a1a;
+      --white: #ffffff;
+      --muted: #777;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #1c1c1c, #0b0b0b);
+      color: var(--white);
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      text-align: center;
+      padding: 70px 20px 40px;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      color: var(--gold);
+      letter-spacing: 1px;
+      margin-bottom: 15px;
+    }
+
+    header p {
+      max-width: 900px;
+      margin: 0 auto;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: #d0d0d0;
+    }
+
+    /* ===== MODULE GRID ===== */
+    .modules-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 20px 100px;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 30px;
+    }
+
+    .module-card {
+      background: linear-gradient(180deg, #1a1a1a, #111);
+      border: 1px solid rgba(197,160,40,0.25);
+      border-radius: 14px;
+      padding: 28px;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent, rgba(197,160,40,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .module-card:hover::before {
+      opacity: 1;
+    }
+
+    .module-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    }
+
+    .module-number {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+
+    .module-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .module-desc {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #cfcfcf;
+    }
+
+    /* ===== FOOTER NOTE ===== */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>AI+ Educator™</h1>
+  <p>
+    The AI+ Educator Certification Program empowers educators to confidently integrate artificial intelligence
+    into teaching, assessment, administration, and curriculum design.  
+    This program blends foundational concepts, ethical responsibility, classroom application, and hands-on
+    AI tools—preparing educators to lead in an AI-driven educational landscape.
+  </p>
+</header>
+
+<section class="modules-wrapper">
+  <div class="modules-grid">
+
+    <div class="module-card" onclick="openModule('AI+EDE.html')">
+      <div class="module-number">Module 1</div>
+      <div class="module-title">Foundations of AI in Education</div>
+      <div class="module-desc">
+        Understand AI basics, core technologies, learning algorithms, real-world education use cases,
+        and future trends shaping AI-powered learning environments.
+      </div>
+    </div>
+
+    <div class="module-card" onclick="openModule('AI+EDE2.html')">
+      <div class="module-number">Module 2</div>
+      <div class="module-title">AI in Classroom Teaching</div>
+      <div class="module-desc">
+        Apply AI for personalized learning, engagement, feedback, gamification,
+        student monitoring, and effective classroom integration strategies.
+      </div>
+    </div>
+
+    <div class="module-card" onclick="openModule('AI+EDE3.html')">
+      <div class="module-number">Module 3</div>
+      <div class="module-title">Ethics, Bias & Sustainability</div>
+      <div class="module-desc">
+        Address ethical AI use, algorithmic bias, student privacy,
+        inclusivity, and sustainable AI practices in education systems.
+      </div>
+    </div>
+
+    <div class="module-card" onclick="openModule('AI+EDE4.html')">
+      <div class="module-number">Module 4</div>
+      <div class="module-title">AI & Curriculum Integration</div>
+      <div class="module-desc">
+        Design AI-infused curricula, interactive learning modules,
+        adaptive assessments, and analytics-driven improvements.
+      </div>
+    </div>
+
+    <div class="module-card" onclick="openModule('AI+EDE5.html')">
+      <div class="module-number">Module 5</div>
+      <div class="module-title">AI for Administrative Efficiency</div>
+      <div class="module-desc">
+        Streamline operations, automate workflows, optimize resources,
+        enhance student services, and enable data-driven decisions.
+      </div>
+    </div>
+
+    <div class="module-card" onclick="openModule('AI+EDE6.html')">
+      <div class="module-number">Module 6</div>
+      <div class="module-title">Data Literacy & AI</div>
+      <div class="module-desc">
+        Build strong data literacy skills, analyze educational data,
+        visualize insights, and support policy and instructional decisions.
+      </div>
+    </div>
+
+    <div class="module-card" onclick="openModule('AI+EDE7.html')">
+      <div class="module-number">Module 7</div>
+      <div class="module-title">AI-Enhanced Assessment</div>
+      <div class="module-desc">
+        Leverage AI for adaptive testing, automated grading,
+        real-time feedback, and personalized learning pathways.
+      </div>
+    </div>
+
+    <div class="module-card" onclick="openModule('AI+EDE8.html')">
+      <div class="module-number">Module 8</div>
+      <div class="module-title">AI Tools & Hands-on Practice</div>
+      <div class="module-desc">
+        Explore, compare, and evaluate AI tools through simulations,
+        practical exercises, and real-world educational problem-solving.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  AI+ Educator™ Certification Program • Designed for Future-Ready Educators
+</footer>
+
+<script>
+  function openModule(file) {
+    window.location.href = file;
+  }
+</script>
+
+</body>
+</html>

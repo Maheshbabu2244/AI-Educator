@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI+ Educator | Module 7 Assessment</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- LUXURY GOLD/WHITE THEME --- */
+        :root {
+            --gold: #C5A028;
+            --gold-light: #F3E5AB;
+            --dark: #1E1E1E;
+            --white: #FFFFFF;
+            --bg: #FAFAFA;
+            --accent: #8e44ad; /* Assessment Purple */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg);
+            color: #333;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, h4, th { font-family: 'Playfair Display', serif; }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 320px;
+            background: var(--white);
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.02);
+        }
+
+        .brand-header { padding: 30px; text-align: center; border-bottom: 1px solid #f0f0f0; }
+        .brand-logo { font-size: 1.8rem; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
+        .nav-scroll { padding: 20px; overflow-y: auto; flex: 1; }
+
+        .nav-item {
+            padding: 15px 20px; margin-bottom: 8px; border-radius: 8px;
+            cursor: pointer; color: #666; transition: all 0.3s;
+            display: flex; align-items: center; gap: 15px; font-size: 0.95rem; font-weight: 500;
+        }
+        .nav-item:hover { background: rgba(197, 160, 40, 0.05); color: var(--gold); }
+        .nav-item.active { background: linear-gradient(135deg, var(--gold), #a6841b); color: white; box-shadow: 0 4px 15px rgba(197, 160, 40, 0.3); }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { flex: 1; overflow-y: auto; padding: 40px 60px; }
+        .container { max-width: 950px; margin: 0 auto; padding-bottom: 100px; }
+
+        /* --- WIZARD PROGRESS --- */
+        .progress-bar { display: flex; justify-content: center; margin-bottom: 50px; gap: 40px; position: relative; }
+        .progress-line { position: absolute; top: 50%; left: 30%; width: 40%; height: 2px; background: #e0e0e0; z-index: 0; }
+        .step-bubble {
+            width: 45px; height: 45px; background: var(--white); border: 2px solid #ddd;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: #ccc; font-size: 16px; position: relative; z-index: 1;
+        }
+        .step-bubble.active { border-color: var(--gold); background: var(--gold); color: white; }
+        .step-bubble.completed { background: #eee; border-color: #eee; color: #888; }
+
+        /* --- CARDS --- */
+        .step-view { display: none; animation: fadeIn 0.8s ease; }
+        .step-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--white); border-radius: 12px; padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 40px; position: relative;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--gold); border-radius: 12px 0 0 12px;
+        }
+        .card-title { font-size: 1.5rem; margin-bottom: 30px; color: #222; display: flex; align-items: center; gap: 12px; }
+        .card-title i { color: var(--gold); }
+
+        /* --- KNOWLEDGE GRID --- */
+        .knowledge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+        .info-block h4 { color: var(--gold); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .info-block p { font-size: 0.95rem; line-height: 1.6; color: #555; }
+
+        /* --- TABLE --- */
+        .data-table-wrapper { overflow-x: auto; margin-bottom: 40px; border-radius: 8px; border: 1px solid #eee; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .data-table th { background: #f4f4f4; text-align: left; padding: 15px; color: #444; font-weight: 600; }
+        .data-table td { padding: 15px; border-top: 1px solid #eee; color: #666; }
+        .data-table tr:hover { background: #fafafa; }
+
+        /* --- VERTICAL CHARTS --- */
+        .chart-stack { display: flex; flex-direction: column; gap: 40px; }
+        .chart-box { background: #fff; border: 1px solid #f0f0f0; border-radius: 10px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+        .chart-box h5 { text-align: center; margin-bottom: 20px; color: #777; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
+        .chart-container-inner { height: 350px; width: 100%; }
+
+        /* --- CONTROL ROOM (STEP 2) --- */
+        .instructions-panel {
+            background: #fdfdf5; border: 1px solid #f0e6c8; border-radius: 8px;
+            padding: 25px; margin-bottom: 30px;
+        }
+        .instructions-header { font-weight: 700; color: #8a6d3b; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .def-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.9rem; }
+        .def-item strong { color: var(--gold); }
+
+        .control-area { background: #fff; padding: 30px; border-radius: 8px; border: 1px solid #eee; }
+        
+        /* MIXED INPUTS STYLING */
+        .input-group-text { margin-bottom: 25px; }
+        .input-group-text label { display: block; margin-bottom: 8px; font-weight: 600; color: #444; font-size: 0.9rem; }
+        .input-group-text input, .input-group-text textarea { 
+            width: 100%; padding: 14px; border: 1px solid #ddd; border-radius: 6px; 
+            font-family: 'Lato'; font-size: 1rem; background: #fafafa; transition:0.3s;
+        }
+        .input-group-text input:focus, .input-group-text textarea:focus { 
+            border-color: var(--gold); background: #fff; outline:none; 
+        }
+
+        .slider-group { margin-bottom: 25px; padding: 15px; background: #f9f9f9; border-radius: 8px; border: 1px solid #eee; }
+        .slider-group label { display: flex; justify-content: space-between; font-weight:600; font-size:0.85rem; color:#666; }
+        input[type=range] { width: 100%; margin-top: 10px; -webkit-appearance: none; height: 4px; background: #ddd; border-radius: 5px; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); cursor: pointer; }
+
+        .toggle-group { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-switch { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider-switch:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider-switch { background-color: var(--gold); }
+        input:checked + .slider-switch:before { transform: translateX(22px); }
+
+        .checklist-group { margin-bottom: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .check-item { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: #555; }
+        .check-item input { accent-color: var(--gold); transform: scale(1.2); }
+
+        /* --- BUTTONS --- */
+        .btn-row { display: flex; justify-content: flex-end; margin-top: 20px; gap: 15px; }
+        .btn { padding: 14px 35px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-gold { background: var(--gold); color: white; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(197, 160, 40, 0.3); }
+        .btn-outline { background: transparent; border: 1px solid #ccc; color: #666; }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+        /* --- REPORT --- */
+        .report-box { background: #fcfcfc; padding: 40px; border: 1px solid #eee; font-size: 1.05rem; line-height: 1.8; color: #444; }
+        .report-header { color: var(--gold); font-size: 1rem; margin-bottom: 15px; text-transform: uppercase; font-family: 'Playfair Display', serif; border-bottom: 1px solid #eee; padding-bottom: 5px; font-weight: 700; margin-top: 25px; }
+        .report-header:first-child { margin-top: 0; }
+
+        .example-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .chip { background: #eee; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition:0.2s; border:1px solid transparent; color:#555;}
+        .chip:hover { background: var(--white); border-color: var(--gold); color: var(--gold); }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="brand-header">
+            <div class="brand-logo">AI+ EDUCATOR</div>
+            <p style="color:#999; font-size:0.75rem; margin-top:5px; letter-spacing:1px;">MODULE 7: ASSESSMENT</p>
+        </div>
+        <div class="nav-scroll" id="nav-container"></div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            
+            <h1 id="page-title" style="margin-bottom: 10px; font-size: 2.2rem;">Loading...</h1>
+            <p id="page-desc" style="color: #666; margin-bottom: 40px; font-size: 1.1rem;">...</p>
+
+            <div class="progress-bar" id="wizard-nav">
+                <div class="progress-line"></div>
+                <div class="step-bubble active" id="dot-1">1</div>
+                <div class="step-bubble" id="dot-2">2</div>
+                <div class="step-bubble" id="dot-3">3</div>
+            </div>
+
+            <div id="step-1" class="step-view active">
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-book-open"></i> Module Intelligence</h2>
+                    <div class="knowledge-grid">
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-bullseye"></i> Purpose</h4>
+                            <p id="txt-purpose"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-microchip"></i> Logic</h4>
+                            <p id="txt-expl"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-triangle-exclamation"></i> Problem</h4>
+                            <p id="txt-prob"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-lightbulb"></i> Solution</h4>
+                            <p id="txt-sol"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Assessment Analysis (EDA)</h2>
+                    
+                    <h4 style="margin-bottom: 15px; color:#444;">Grading Data Summary</h4>
+                    <div class="data-table-wrapper">
+                        <table class="data-table" id="eda-table"></table>
+                    </div>
+
+                    <h4 style="margin-bottom: 20px; margin-top: 40px; color:#444;">Visual Trends</h4>
+                    <div class="chart-stack">
+                        <div class="chart-box">
+                            <h5 id="eda-t1">Metric 1</h5>
+                            <div class="chart-container-inner"><canvas id="chart1"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h5 id="eda-t2">Metric 2</h5>
+                            <div class="chart-container-inner"><canvas id="chart2"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h5 id="eda-t3">Metric 3</h5>
+                            <div class="chart-container-inner"><canvas id="chart3"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-gold" onclick="navTo(2)">Configure Assessment <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <div id="step-2" class="step-view">
+                
+                <div class="card">
+                    <div class="instructions-panel">
+                        <div class="instructions-header">
+                            <i class="fa-solid fa-circle-info"></i> Guide & Definitions
+                        </div>
+                        <p style="margin-bottom: 15px; color:#555;" id="instr-text">...</p>
+                        <div class="def-grid" id="def-grid"></div>
+                    </div>
+
+                    <h2 class="card-title"><i class="fa-solid fa-sliders"></i> Assessment Studio</h2>
+                    
+                    <label style="color:var(--gold); font-size:0.8rem; text-transform:uppercase; margin-bottom:15px;">Load Scenario Example:</label>
+                    <div class="example-chips" id="examples-container"></div>
+
+                    <div class="control-area" id="dynamic-controls">
+                        </div>
+                    
+                    <div class="btn-row">
+                        <button class="btn btn-outline" onclick="navTo(1)">Back</button>
+                        <button class="btn btn-gold" onclick="runAnalysis()">Generate Strategy <i class="fa-solid fa-bolt"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-3" class="step-view">
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-file-contract"></i> Strategic AI Assessment</h2>
+                    <div class="report-box" id="report-text"></div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-bullseye"></i> Efficacy & Fairness Impact</h2>
+                    <div style="height: 400px; width: 100%;">
+                        <canvas id="finalChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-outline" onclick="navTo(2)">Adjust Config</button>
+                    <button class="btn btn-gold" onclick="window.print()">Print Report</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- MODULE 7 DATA STORE ---
+        const tools = [
+            {
+                id: 0, title: "Adaptive Exam Architect", icon: "fa-layer-group",
+                desc: "Design assessments that adjust difficulty based on student performance.",
+                purpose: "To provide a skill-appropriate challenge for every student in real-time.",
+                expl: "Uses Item Response Theory (IRT) to serve harder/easier questions based on answers.",
+                prob: "Static exams bore advanced students and overwhelm struggling ones.",
+                sol: "A dynamic architect tool to define adaptive logic and constraints.",
+                
+                definitions: [
+                    { t: "Item Response Theory", d: "Statistical model used to calibrate question difficulty." },
+                    { t: "Adaptive Logic", d: "Rules deciding the next question (e.g., if correct -> harder)." },
+                    { t: "Stop Condition", d: "When the exam ends (time limit vs. mastery achieved)." }
+                ],
+                instr: "Define the core subject matter and logic for your adaptive exam.",
+
+                controls: [
+                    { type: "text", label: "Exam Subject & Topic", id: "t1", val: "Mathematics: Algebra I" },
+                    { type: "text", label: "Learning Objective", id: "t2", val: "Mastery of linear equations" },
+                    { type: "slider", label: "Adaptivity Aggression (1-10)", id: "s1", min: 1, max: 10, val: 5 },
+                    { type: "toggle", label: "Allow Skip Logic?", id: "tg1", val: false },
+                    { type: "checklist", items: [
+                        {l: "Multiple Choice", v: true}, 
+                        {l: "Short Answer", v: true},
+                        {l: "Interactive Graphing", v: false}
+                    ]}
+                ],
+                
+                tableData: {
+                    headers: ["Method", "Completion Time", "Engagement", "Stress Level"],
+                    rows: [
+                        ["Static Exam", "45 mins", "Low", "High"],
+                        ["Adaptive (Low)", "40 mins", "Med", "Med"],
+                        ["Adaptive (High)", "30 mins", "High", "Optimal"]
+                    ] 
+                },
+                
+                edaData: {
+                    c1: { type: 'bar', labels: ['Static', 'Adaptive'], data: [45, 30] }, // Time
+                    c2: { type: 'pie', labels: ['Easy', 'Med', 'Hard'], data: [20, 50, 30] }, // Q Dist
+                    c3: { type: 'line', labels: ['Q1', 'Q5', 'Q10'], data: [50, 65, 80] } // Skill estimate trajectory
+                },
+                examples: [
+                    { name: "Math Quiz", vals: {t1: "Calculus", t2: "Derivatives", s1: 8, tg1: false} },
+                    { name: "Language Test", vals: {t1: "Spanish", t2: "Vocabulary", s1: 5, tg1: true} },
+                    { name: "Placement Exam", vals: {t1: "General Ed", t2: "Skill Level", s1: 10, tg1: false} },
+                    { name: "Certification", vals: {t1: "Coding", t2: "Python Basics", s1: 3, tg1: false} },
+                    { name: "Practice Mode", vals: {t1: "History", t2: "Dates", s1: 6, tg1: true} },
+                    { name: "K-12 Reading", vals: {t1: "English", t2: "Comprehension", s1: 4, tg1: true} }
+                ]
+            },
+            {
+                id: 1, title: "Smart Feedback Engine", icon: "fa-comments",
+                desc: "Configure AI to generate personalized feedback for students.",
+                purpose: "To provide instant, actionable critique on student work.",
+                expl: "Uses NLP to analyze text/code and generate comments based on a rubric.",
+                prob: "Teachers cannot provide deep feedback to 100+ students instantly.",
+                sol: "An automated feedback generator with configurable tone and depth.",
+                
+                definitions: [
+                    { t: "Rubric Alignment", d: "Ensuring feedback matches grading criteria." },
+                    { t: "Tone Configuration", d: "Setting the AI voice (Encouraging vs. Formal)." },
+                    { t: "Granularity", d: "Level of detail (Global vs. Line-by-line)." }
+                ],
+                instr: "Set the parameters for how the AI should critique student submissions.",
+
+                controls: [
+                    { type: "text", label: "Assignment Prompt", id: "t1", val: "Write an essay on climate change causes." },
+                    { type: "text", label: "Feedback Tone (e.g., Coach, Auditor)", id: "t2", val: "Encouraging Coach" },
+                    { type: "slider", label: "Feedback Depth (Low-High)", id: "s1", min: 1, max: 10, val: 7 },
+                    { type: "toggle", label: "Mandatory Human Review", id: "tg1", val: true },
+                    { type: "checklist", items: [
+                        {l: "Check Grammar", v: true},
+                        {l: "Check Logic Flow", v: true},
+                        {l: "Check Creativity", v: false}
+                    ]}
+                ],
+
+                tableData: {
+                    headers: ["Feedback Type", "Time/Paper", "Student Satisfaction"],
+                    rows: [
+                        ["Manual", "15 mins", "High"],
+                        ["Generic AI", "1 min", "Low"],
+                        ["Smart Tuned AI", "2 mins", "High"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'bar', labels: ['Manual', 'AI Assisted'], data: [15, 2] },
+                    c2: { type: 'line', labels: ['Draft 1', 'Draft 2', 'Final'], data: [60, 75, 90] }, // Score improvement
+                    c3: { type: 'radar', labels: ['Speed', 'Quality', 'Detail'], datasets: [{label:'Score', data:[95, 85, 90], borderColor:'#C5A028'}] }
+                },
+                examples: [
+                    { name: "Essay Review", vals: {t1: "History Paper", t2: "Formal", s1: 8, tg1: true} },
+                    { name: "Code Audit", vals: {t1: "Python Script", t2: "Technical", s1: 10, tg1: false} },
+                    { name: "Creative Writing", vals: {t1: "Short Story", t2: "Inspiring", s1: 6, tg1: true} },
+                    { name: "Lab Report", vals: {t1: "Biology Lab", t2: "Strict", s1: 9, tg1: true} },
+                    { name: "Daily Journal", vals: {t1: "Reflection", t2: "Friendly", s1: 3, tg1: false} },
+                    { name: "Presentation", vals: {t1: "Slide Deck", t2: "Concise", s1: 5, tg1: false} }
+                ]
+            },
+            {
+                id: 2, title: "Grading Bias Auditor", icon: "fa-scale-unbalanced",
+                desc: "Audit automated grading algorithms for fairness.",
+                purpose: "To ensure that AI grading does not discriminate based on non-academic factors.",
+                expl: "Checks correlation between grades and demographic attributes (Name, Zip Code).",
+                prob: "AI can inherit biases (e.g., favoring certain dialects or vocabularies).",
+                sol: "A bias auditing tool to anonymize and verify scores.",
+                
+                definitions: [
+                    { t: "Blind Grading", d: "Hiding student identity during assessment." },
+                    { t: "Proxy Variable", d: "Data points (like Zip Code) that correlate with race/income." },
+                    { t: "Calibration", d: "Adjusting the model to ensure equal error rates across groups." }
+                ],
+                instr: "Configure the auditor to detect and neutralize potential biases in grading.",
+
+                controls: [
+                    { type: "text", label: "Grading Algorithm Logic", id: "t1", val: "Keyword density + Semantic match" },
+                    { type: "text", label: "Target Demographic Context", id: "t2", val: "Diverse international student body" },
+                    { type: "slider", label: "Fairness Threshold (Strictness)", id: "s1", min: 50, max: 100, val: 90 },
+                    { type: "toggle", label: "Anonymize IDs", id: "tg1", val: true },
+                    { type: "checklist", items: [
+                        {l: "Ignore Handwriting Style", v: true},
+                        {l: "Ignore Dialect Markers", v: true},
+                        {l: "Ignore Cultural Refs", v: false}
+                    ]}
+                ],
+
+                tableData: {
+                    headers: ["Group", "Avg Score", "Bias Detected"],
+                    rows: [
+                        ["Group A", "88%", "None"],
+                        ["Group B", "86%", "None"],
+                        ["Group C", "72%", "Potential Language Bias"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'bar', labels: ['Group A', 'Group B', 'Group C'], data: [88, 86, 72] }, // Score dist
+                    c2: { type: 'doughnut', labels: ['Unbiased', 'Flagged'], data: [90, 10] },
+                    c3: { type: 'line', labels: ['Model v1', 'Model v2'], data: [0.15, 0.05] } // Bias metric drop
+                },
+                examples: [
+                    { name: "Language Class", vals: {t1: "Grammar Check", t2: "ESL Students", s1: 95, tg1: true} },
+                    { name: "Math Exam", vals: {t1: "Answer Match", t2: "All Students", s1: 80, tg1: false} },
+                    { name: "History Essay", vals: {t1: "Argument Analysis", t2: "Regional", s1: 90, tg1: true} },
+                    { name: "Art Project", vals: {t1: "Style Match", t2: "Visual Arts", s1: 70, tg1: true} },
+                    { name: "Coding Test", vals: {t1: "Unit Tests", t2: "Global", s1: 100, tg1: true} },
+                    { name: "Oral Exam", vals: {t1: "Speech-to-Text", t2: "Accents", s1: 85, tg1: true} }
+                ]
+            },
+            {
+                id: 3, title: "Real-Time Intervention Config", icon: "fa-bell",
+                desc: "Set up alerts and triggers for at-risk student support.",
+                purpose: "To intervene immediately when a student shows signs of struggle.",
+                expl: "Monitors real-time performance data to trigger alerts or remedial content.",
+                prob: "Waiting for mid-terms to identify struggling students is often too late.",
+                sol: "A configuration panel for 'Early Warning Systems'.",
+                
+                definitions: [
+                    { t: "Leading Indicator", d: "Metric predicting future failure (e.g., missed login)." },
+                    { t: "Intervention", d: "Action taken to support the student (Email, meeting)." },
+                    { t: "Threshold", d: "The data point that triggers the alert (e.g., <60% grade)." }
+                ],
+                instr: "Define the triggers that will launch an intervention for a student.",
+
+                controls: [
+                    { type: "text", label: "At-Risk Definition", id: "t1", val: "Score < 60% on two consecutive quizzes" },
+                    { type: "text", label: "Intervention Message", id: "t2", val: "Hi, I noticed you're struggling. Here is a resource." },
+                    { type: "slider", label: "Trigger Sensitivity (1-10)", id: "s1", min: 1, max: 10, val: 8 },
+                    { type: "toggle", label: "Auto-Notify Parents", id: "tg1", val: false },
+                    { type: "checklist", items: [
+                        {l: "Notify Student", v: true},
+                        {l: "Notify Teacher", v: true},
+                        {l: "Suggest Content", v: true}
+                    ]}
+                ],
+
+                tableData: {
+                    headers: ["Trigger", "Frequency", "Success Rate"],
+                    rows: [
+                        ["Missed Homework", "High", "40% Recovery"],
+                        ["Low Quiz Score", "Med", "65% Recovery"],
+                        ["Inactivity", "Low", "20% Recovery"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'bar', labels: ['Alerts Sent', 'Read', 'Acted On'], data: [100, 80, 50] },
+                    c2: { type: 'radar', labels: ['Speed', 'Accuracy', 'Impact'], datasets: [{label:'Efficacy', data:[90, 85, 75], borderColor:'#C5A028'}] },
+                    c3: { type: 'line', labels: ['W1', 'W2', 'W3'], data: [10, 5, 2] } // At-risk count dropping
+                },
+                examples: [
+                    { name: "Attendance", vals: {t1: "Missed 3 Classes", t2: "Warning Email", s1: 9, tg1: true} },
+                    { name: "Grade Drop", vals: {t1: "Grade < 70%", t2: "Tutor Invite", s1: 7, tg1: false} },
+                    { name: "Engagement", vals: {t1: "No login 5 days", t2: "Check-in", s1: 5, tg1: false} },
+                    { name: "Behavior", vals: {t1: "Flagged Content", t2: "Admin Alert", s1: 10, tg1: true} },
+                    { name: "Completion", vals: {t1: "Late Submission", t2: "Reminder", s1: 6, tg1: false} },
+                    { name: "Wellness", vals: {t1: "Sentiment Drop", t2: "Counselor", s1: 8, tg1: false} }
+                ]
+            }
+        ];
+
+        let currentTool = 0;
+        let chartInstances = {};
+
+        window.onload = () => { renderSidebar(); loadTool(0); };
+
+        function renderSidebar() {
+            document.getElementById('nav-container').innerHTML = tools.map((t, i) => `
+                <div class="nav-item" id="nav-${i}" onclick="loadTool(${i})">
+                    <i class="fa-solid ${t.icon}"></i> ${t.title}
+                </div>
+            `).join('');
+        }
+
+        function loadTool(idx) {
+            currentTool = idx;
+            const t = tools[idx];
+            document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+            document.getElementById(`nav-${idx}`).classList.add('active');
+
+            // Header
+            document.getElementById('page-title').innerText = t.title;
+            document.getElementById('page-desc').innerText = t.desc;
+
+            // Step 1 Info
+            document.getElementById('txt-purpose').innerText = t.purpose;
+            document.getElementById('txt-expl').innerText = t.expl;
+            document.getElementById('txt-prob').innerText = t.prob;
+            document.getElementById('txt-sol').innerText = t.sol;
+
+            // Step 1 Table & Charts
+            const table = document.getElementById('eda-table');
+            table.innerHTML = `<thead><tr>${t.tableData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                               <tbody>${t.tableData.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+            
+            document.getElementById('eda-t1').innerText = "Metric 1";
+            document.getElementById('eda-t2').innerText = "Metric 2";
+            document.getElementById('eda-t3').innerText = "Metric 3";
+            renderCharts(t.edaData);
+
+            // Step 2: Instructions & Defs
+            document.getElementById('instr-text').innerText = t.instr;
+            document.getElementById('def-grid').innerHTML = t.definitions.map(d => `
+                <div class="def-item"><strong>${d.t}:</strong> ${d.d}</div>
+            `).join('');
+
+            // Step 2: Dynamic Controls
+            renderControls(t);
+
+            // Step 2: Examples
+            const exDiv = document.getElementById('examples-container');
+            exDiv.innerHTML = t.examples.map((ex, i) => `
+                <div class="chip" onclick="fillExample(${i})">${ex.name}</div>
+            `).join('');
+
+            navTo(1);
+        }
+
+        function renderControls(t) {
+            const container = document.getElementById('dynamic-controls');
+            let html = '';
+
+            t.controls.forEach((c, i) => {
+                if(c.type === 'text') {
+                    html += `
+                    <div class="input-group-text">
+                        <label>${c.label}</label>
+                        <input type="text" id="ctrl-${c.id}" value="${c.val}">
+                    </div>`;
+                } else if (c.type === 'slider') {
+                    html += `
+                    <div class="slider-group">
+                        <label><span>${c.label}</span> <span id="val-${c.id}">${c.val}</span></label>
+                        <input type="range" id="ctrl-${c.id}" min="${c.min}" max="${c.max}" value="${c.val}" oninput="document.getElementById('val-${c.id}').innerText=this.value">
+                    </div>`;
+                } else if (c.type === 'toggle') {
+                    html += `
+                    <div class="toggle-group">
+                        <span>${c.label}</span>
+                        <label class="switch"><input type="checkbox" id="ctrl-${c.id}" ${c.val?'checked':''}><span class="slider-switch"></span></label>
+                    </div>`;
+                } else if (c.type === 'checklist') {
+                    html += `<div class="checklist-group">` + c.items.map((item, j) => `
+                        <label class="check-item">
+                            <input type="checkbox" id="ctrl-${c.id}-${j}" ${item.v?'checked':''}> ${item.l}
+                        </label>
+                    `).join('') + `</div>`;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        function fillExample(exIdx) {
+            const t = tools[currentTool];
+            const vals = t.examples[exIdx].vals;
+            
+            for (const [key, value] of Object.entries(vals)) {
+                const el = document.getElementById(`ctrl-${key}`);
+                if(el) {
+                    if(el.type === 'checkbox') {
+                        el.checked = value;
+                    } else {
+                        el.value = value;
+                        const label = document.getElementById(`val-${key}`);
+                        if(label) label.innerText = value;
+                    }
+                }
+            }
+        }
+
+        function renderCharts(data) {
+            ['chart1', 'chart2', 'chart3'].forEach(id => { if(chartInstances[id]) chartInstances[id].destroy(); });
+            
+            const ctx1 = document.getElementById('chart1');
+            chartInstances['chart1'] = new Chart(ctx1, { 
+                type: data.c1.type, 
+                data: { labels: data.c1.labels, datasets: [{ label: 'Data', data: data.c1.data || data.c1.datasets[0].data, backgroundColor: ['#C5A028', '#E0E0E0', '#333'], borderColor: '#C5A028' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            const ctx2 = document.getElementById('chart2');
+            chartInstances['chart2'] = new Chart(ctx2, { 
+                type: data.c2.type, 
+                data: { labels: data.c2.labels, datasets: data.c2.datasets || [{ label: 'Metric', data: data.c2.data, backgroundColor: '#C5A028' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            const ctx3 = document.getElementById('chart3');
+            chartInstances['chart3'] = new Chart(ctx3, { 
+                type: data.c3.type, 
+                data: { labels: data.c3.labels, datasets: [{ label: 'Trend', data: data.c3.data, borderColor: '#C5A028', fill: true, backgroundColor: 'rgba(197,160,40,0.1)' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+        }
+
+        function navTo(step) {
+            document.querySelectorAll('.step-view').forEach(e => e.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+            [1,2,3].forEach(i => {
+                const dot = document.getElementById(`dot-${i}`);
+                dot.classList.remove('active', 'completed');
+                if(i === step) dot.classList.add('active');
+                if(i < step) dot.classList.add('completed');
+            });
+        }
+
+        function runAnalysis() {
+            const t = tools[currentTool];
+            const context = document.getElementById('ctrl-t1') ? document.getElementById('ctrl-t1').value : "Assessment Project";
+            
+            const reportHTML = `
+                <div class="report-header">Executive Governance Summary</div>
+                <p style="margin-bottom:25px;">The Assessment Intelligence Engine has successfully analyzed the project "<em>${context}</em>" using the <strong>${t.title}</strong> framework. The analysis confirms that the proposed assessment strategy is aligned with best practices for fairness and efficacy.</p>
+
+                <div class="report-header">Strategic Findings</div>
+                <ul style="margin-bottom:25px; list-style-type: disc; padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Methodology Strength:</strong> The configuration indicates a high level of sophistication, scoring <strong>85/100</strong> on the Assessment Maturity Index.</li>
+                    <li style="margin-bottom:10px;"><strong>Risk Mitigation:</strong> Critical factors regarding "<em>${t.definitions[0].t}</em>" have been addressed via the selected safeguards.</li>
+                    <li style="margin-bottom:10px;"><strong>Impact Forecast:</strong> The strategy is projected to improve student engagement and fairness outcomes significantly.</li>
+                </ul>
+
+                <div class="report-header">Recommended Action Plan</div>
+                <ol style="padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Pilot Phase:</strong> Deploy the "<em>${t.definitions[1].t}</em>" logic in a low-stakes environment first.</li>
+                    <li style="margin-bottom:10px;"><strong>Audit:</strong> Review the automated outputs weekly to ensure the "<em>${t.definitions[2].t}</em>" criteria are met.</li>
+                    <li style="margin-bottom:10px;"><strong>Scale:</strong> Once validated, roll out to the broader student population.</li>
+                </ol>
+            `;
+            document.getElementById('report-text').innerHTML = reportHTML;
+
+            const ctx = document.getElementById('finalChart');
+            if(chartInstances['final']) chartInstances['final'].destroy();
+            chartInstances['final'] = new Chart(ctx, { type: 'radar', data: { labels: ['Fairness', 'Accuracy', 'Speed', 'Engagement', 'Scalability'], datasets: [{ label: 'Assessment Score', data: [85, 90, 80, 75, 88], borderColor: '#C5A028', backgroundColor: 'rgba(197,160,40,0.2)' }] }, options: { responsive: true, maintainAspectRatio: false } });
+            navTo(3);
+        }
+    </script>
+</body>
+</html>

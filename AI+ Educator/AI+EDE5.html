@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI+ Educator | Module 5 Admin Efficiency</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- LUXURY GOLD/WHITE THEME --- */
+        :root {
+            --gold: #C5A028;
+            --gold-light: #F3E5AB;
+            --dark: #1E1E1E;
+            --white: #FFFFFF;
+            --bg: #FAFAFA;
+            --success: #27ae60;
+            --info: #2980b9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg);
+            color: #333;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, h4, th { font-family: 'Playfair Display', serif; }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 320px;
+            background: var(--white);
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.02);
+        }
+
+        .brand-header { padding: 30px; text-align: center; border-bottom: 1px solid #f0f0f0; }
+        .brand-logo { font-size: 1.8rem; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
+        .nav-scroll { padding: 20px; overflow-y: auto; flex: 1; }
+
+        .nav-item {
+            padding: 15px 20px; margin-bottom: 8px; border-radius: 8px;
+            cursor: pointer; color: #666; transition: all 0.3s;
+            display: flex; align-items: center; gap: 15px; font-size: 0.95rem; font-weight: 500;
+        }
+        .nav-item:hover { background: rgba(197, 160, 40, 0.05); color: var(--gold); }
+        .nav-item.active { background: linear-gradient(135deg, var(--gold), #a6841b); color: white; box-shadow: 0 4px 15px rgba(197, 160, 40, 0.3); }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { flex: 1; overflow-y: auto; padding: 40px 60px; }
+        .container { max-width: 950px; margin: 0 auto; padding-bottom: 100px; }
+
+        /* --- WIZARD PROGRESS --- */
+        .progress-bar { display: flex; justify-content: center; margin-bottom: 50px; gap: 40px; position: relative; }
+        .progress-line { position: absolute; top: 50%; left: 30%; width: 40%; height: 2px; background: #e0e0e0; z-index: 0; }
+        .step-bubble {
+            width: 45px; height: 45px; background: var(--white); border: 2px solid #ddd;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: #ccc; font-size: 16px; position: relative; z-index: 1;
+        }
+        .step-bubble.active { border-color: var(--gold); background: var(--gold); color: white; }
+        .step-bubble.completed { background: #eee; border-color: #eee; color: #888; }
+
+        /* --- CARDS --- */
+        .step-view { display: none; animation: fadeIn 0.8s ease; }
+        .step-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--white); border-radius: 12px; padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 40px; position: relative;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--gold); border-radius: 12px 0 0 12px;
+        }
+        .card-title { font-size: 1.5rem; margin-bottom: 30px; color: #222; display: flex; align-items: center; gap: 12px; }
+        .card-title i { color: var(--gold); }
+
+        /* --- KNOWLEDGE GRID --- */
+        .knowledge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+        .info-block h4 { color: var(--gold); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .info-block p { font-size: 0.95rem; line-height: 1.6; color: #555; }
+
+        /* --- TABLE --- */
+        .data-table-wrapper { overflow-x: auto; margin-bottom: 40px; border-radius: 8px; border: 1px solid #eee; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .data-table th { background: #f4f4f4; text-align: left; padding: 15px; color: #444; font-weight: 600; }
+        .data-table td { padding: 15px; border-top: 1px solid #eee; color: #666; }
+        .data-table tr:hover { background: #fafafa; }
+
+        /* --- VERTICAL CHARTS --- */
+        .chart-stack { display: flex; flex-direction: column; gap: 40px; }
+        .chart-box { background: #fff; border: 1px solid #f0f0f0; border-radius: 10px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+        .chart-box h5 { text-align: center; margin-bottom: 20px; color: #777; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
+        .chart-container-inner { height: 350px; width: 100%; }
+
+        /* --- CONTROL ROOM (STEP 2) --- */
+        .instructions-panel {
+            background: #fdfcf5; border: 1px solid #f0e6c8; border-radius: 8px;
+            padding: 25px; margin-bottom: 30px;
+        }
+        .instructions-header { font-weight: 700; color: #8a6d3b; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .def-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.9rem; }
+        .def-item strong { color: var(--gold); }
+
+        .control-area { background: #fafafa; padding: 30px; border-radius: 8px; border: 1px solid #eee; }
+        
+        /* 1. SLIDERS */
+        .slider-group { margin-bottom: 25px; }
+        .slider-group label { display: flex; justify-content: space-between; font-weight:600; font-size:0.9rem; color:#555; }
+        input[type=range] { 
+            width: 100%; margin-top: 10px; -webkit-appearance: none; height: 6px; 
+            background: #e0e0e0; border-radius: 5px; outline: none; 
+        }
+        input[type=range]::-webkit-slider-thumb { 
+            -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; 
+            background: var(--gold); cursor: pointer; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); 
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+
+        /* 2. TOGGLES */
+        .toggle-group { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-switch { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider-switch:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider-switch { background-color: var(--gold); }
+        input:checked + .slider-switch:before { transform: translateX(24px); }
+
+        /* 3. CHECKLIST */
+        .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .checkbox-item { background: white; padding: 15px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition:0.2s; }
+        .checkbox-item:hover { border-color: var(--gold); }
+        .checkbox-item input { transform: scale(1.2); accent-color: var(--gold); }
+
+        /* 4. NUMERIC INPUTS */
+        .input-group-styled { margin-bottom: 15px; }
+        .input-group-styled label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        input[type="number"], input[type="text"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size:1rem; transition:0.3s; }
+        input:focus { border-color: var(--gold); outline: none; background: #fff; }
+
+        /* --- BUTTONS --- */
+        .btn-row { display: flex; justify-content: flex-end; margin-top: 20px; gap: 15px; }
+        .btn { padding: 14px 35px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-gold { background: var(--gold); color: white; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(197, 160, 40, 0.3); }
+        .btn-outline { background: transparent; border: 1px solid #ccc; color: #666; }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+        /* --- REPORT --- */
+        .report-box { background: #fcfcfc; padding: 40px; border: 1px solid #eee; font-size: 1.05rem; line-height: 1.8; color: #444; }
+        .report-header { color: var(--gold); font-size: 1rem; margin-bottom: 15px; text-transform: uppercase; font-family: 'Playfair Display', serif; border-bottom: 1px solid #eee; padding-bottom: 5px; font-weight: 700; margin-top: 25px; }
+        .report-header:first-child { margin-top: 0; }
+
+        .example-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .chip { background: #eee; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition:0.2s; border:1px solid transparent; color:#555;}
+        .chip:hover { background: var(--white); border-color: var(--gold); color: var(--gold); }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="brand-header">
+            <div class="brand-logo">AI+ EDUCATOR</div>
+            <p style="color:#999; font-size:0.75rem; margin-top:5px; letter-spacing:1px;">MODULE 5: ADMIN EFFICIENCY</p>
+        </div>
+        <div class="nav-scroll" id="nav-container"></div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            
+            <h1 id="page-title" style="margin-bottom: 10px; font-size: 2.2rem;">Loading...</h1>
+            <p id="page-desc" style="color: #666; margin-bottom: 40px; font-size: 1.1rem;">...</p>
+
+            <div class="progress-bar" id="wizard-nav">
+                <div class="progress-line"></div>
+                <div class="step-bubble active" id="dot-1">1</div>
+                <div class="step-bubble" id="dot-2">2</div>
+                <div class="step-bubble" id="dot-3">3</div>
+            </div>
+
+            <div id="step-1" class="step-view active">
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-book-open"></i> Module Intelligence</h2>
+                    <div class="knowledge-grid">
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-bullseye"></i> Purpose</h4>
+                            <p id="txt-purpose"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-microchip"></i> Logic</h4>
+                            <p id="txt-expl"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-triangle-exclamation"></i> Problem</h4>
+                            <p id="txt-prob"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-lightbulb"></i> Solution</h4>
+                            <p id="txt-sol"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Efficiency Analysis (EDA)</h2>
+                    
+                    <h4 style="margin-bottom: 15px; color:#444;">Administrative Data Summary</h4>
+                    <div class="data-table-wrapper">
+                        <table class="data-table" id="eda-table"></table>
+                    </div>
+
+                    <h4 style="margin-bottom: 20px; margin-top: 40px; color:#444;">Visual Trends</h4>
+                    <div class="chart-stack">
+                        <div class="chart-box">
+                            <h5 id="eda-t1">Metric 1</h5>
+                            <div class="chart-container-inner"><canvas id="chart1"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h5 id="eda-t2">Metric 2</h5>
+                            <div class="chart-container-inner"><canvas id="chart2"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h5 id="eda-t3">Metric 3</h5>
+                            <div class="chart-container-inner"><canvas id="chart3"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-gold" onclick="navTo(2)">Configure Efficiency Tools <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <div id="step-2" class="step-view">
+                
+                <div class="card">
+                    <div class="instructions-panel">
+                        <div class="instructions-header">
+                            <i class="fa-solid fa-circle-info"></i> Guide & Definitions
+                        </div>
+                        <p style="margin-bottom: 15px; color:#555;" id="instr-text">...</p>
+                        <div class="def-grid" id="def-grid"></div>
+                    </div>
+
+                    <h2 class="card-title"><i class="fa-solid fa-sliders"></i> Admin Configuration</h2>
+                    
+                    <label style="color:var(--gold); font-size:0.8rem; text-transform:uppercase; margin-bottom:15px;">Load Scenario Example:</label>
+                    <div class="example-chips" id="examples-container"></div>
+
+                    <div class="control-area" id="dynamic-controls"></div>
+                    
+                    <div style="margin-top: 30px;">
+                        <label id="lbl-3">Operational Context</label>
+                        <textarea id="inp-3" rows="3" placeholder="Describe the department or process..."></textarea>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn-outline" onclick="navTo(1)">Back</button>
+                        <button class="btn btn-gold" onclick="runAnalysis()">Calculate Efficiency <i class="fa-solid fa-bolt"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-3" class="step-view">
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-file-contract"></i> Strategic Efficiency Assessment</h2>
+                    <div class="report-box" id="report-text"></div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-bullseye"></i> Operational Impact</h2>
+                    <div style="height: 400px; width: 100%;">
+                        <canvas id="finalChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-outline" onclick="navTo(2)">Adjust Config</button>
+                    <button class="btn btn-gold" onclick="window.print()">Print Report</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- MODULE 5 DATA STORE ---
+        const tools = [
+            {
+                id: 0, title: "Routine Task Offloader", icon: "fa-sliders",
+                desc: "Approach: Sliders to set automation levels for clerical tasks.",
+                purpose: "To reduce administrative burden by automating repetitive workflows.",
+                expl: "Calculates time savings by applying AI to grading, scheduling, and attendance.",
+                prob: "Educators spend excessive time on non-teaching tasks (avg 10+ hours/week).",
+                sol: "A slider-based tool to visualize the impact of offloading tasks to AI.",
+                
+                definitions: [
+                    { t: "Clerical Churn", d: "Time spent on low-value administrative work." },
+                    { t: "Human-in-the-Loop", d: "Automating drafts but requiring human final approval." },
+                    { t: "FTE Savings", d: "Full-Time Equivalent hours saved per year." }
+                ],
+                instr: "Use the sliders to determine what percentage of each administrative task you are willing to entrust to AI.",
+
+                type: "slider",
+                controls: [
+                    { label: "Automated Grading (% of Work)", id: "c1", min: 0, max: 100, val: 30 },
+                    { label: "Scheduling & Calendar (% Auto)", id: "c2", min: 0, max: 100, val: 50 },
+                    { label: "Attendance Tracking (% Auto)", id: "c3", min: 0, max: 100, val: 80 }
+                ],
+                
+                tableData: {
+                    headers: ["Task", "Current Hours/Wk", "Potential AI Savings"],
+                    rows: [
+                        ["Grading", "8.5 hrs", "4.0 hrs"],
+                        ["Scheduling", "3.0 hrs", "2.5 hrs"],
+                        ["Emails/Comms", "5.0 hrs", "3.5 hrs"]
+                    ] 
+                },
+                
+                edaData: {
+                    c1: { type: 'bar', labels: ['Grading', 'Admin', 'Comms'], datasets: [{label: 'Manual Hours', data: [8.5, 3.0, 5.0], backgroundColor: '#e0e0e0'}, {label: 'With AI', data: [4.5, 0.5, 1.5], backgroundColor: '#C5A028'}] }, 
+                    c2: { type: 'doughnut', labels: ['Teaching', 'Admin'], data: [60, 40] },
+                    c3: { type: 'line', labels: ['Week 1', 'Week 4', 'Week 8'], data: [0, 10, 25] } // Efficiency gain trend
+                },
+                examples: [
+                    { name: "Conservative", vals: [10, 20, 50] },
+                    { name: "Balanced", vals: [40, 60, 90] },
+                    { name: "Aggressive", vals: [80, 90, 100] },
+                    { name: "Grading Focus", vals: [90, 10, 10] },
+                    { name: "Admin Focus", vals: [10, 90, 90] }
+                ]
+            },
+            {
+                id: 1, title: "Support Service Configurator", icon: "fa-toggle-on",
+                desc: "Approach: Toggle Switches to activate AI student services.",
+                purpose: "To provide 24/7 support for students without increasing staff headcount.",
+                expl: "Enables AI layers for career counseling, wellness checks, and IT support.",
+                prob: "Student queries often peak outside of office hours, leading to frustration.",
+                sol: "Always-on AI chatbots handling Tier-1 inquiries.",
+                
+                definitions: [
+                    { t: "Tier-1 Support", d: "Basic, repetitive questions (FAQs, password reset)." },
+                    { t: "Sentiment Analysis", d: "AI detecting student stress or frustration levels." },
+                    { t: "Triage", d: "Routing complex issues to human counselors." }
+                ],
+                instr: "Toggle the services you wish to activate. Consider the resource implications of each active service.",
+
+                type: "toggle",
+                controls: [
+                    { label: "24/7 General FAQ Bot", id: "c1", val: true },
+                    { label: "Career Path Recommender", id: "c2", val: false },
+                    { label: "Mental Wellness Check-in", id: "c3", val: false },
+                    { label: "IT/Tech Support Auto-Fix", id: "c4", val: true }
+                ],
+
+                tableData: {
+                    headers: ["Service", "Query Volume", "Resolution Rate"],
+                    rows: [
+                        ["General FAQ", "1,200/mo", "92%"],
+                        ["Career Advice", "300/mo", "45%"],
+                        ["Tech Support", "500/mo", "80%"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'pie', labels: ['Resolved by AI', 'Escalated'], data: [75, 25] },
+                    c2: { type: 'bar', labels: ['Night', 'Weekend', 'Workday'], data: [40, 35, 25] }, // Traffic source
+                    c3: { type: 'line', labels: ['Q1', 'Q2', 'Q3'], data: [60, 80, 90] } // Satisfaction
+                },
+                examples: [
+                    { name: "Basic Support", vals: [true, false, false, false] },
+                    { name: "Full Suite", vals: [true, true, true, true] },
+                    { name: "Wellness Focus", vals: [false, false, true, false] },
+                    { name: "Career Center", vals: [false, true, false, false] },
+                    { name: "IT Helpdesk", vals: [true, false, false, true] }
+                ]
+            },
+            {
+                id: 2, title: "Efficiency ROI Calculator", icon: "fa-calculator",
+                desc: "Approach: Numeric Inputs to calculate hard currency savings.",
+                purpose: "To quantify the financial impact of AI adoption in administration.",
+                expl: "Multiplies hours saved by average staff hourly rates to show budget impact.",
+                prob: "AI investments are hard to justify without clear ROI data.",
+                sol: "A financial calculator demonstrating cost-per-task reduction.",
+                
+                definitions: [
+                    { t: "Hourly Burden", d: "Cost of staff time including salary and benefits." },
+                    { t: "Task Velocity", d: "Speed at which tasks are completed (Tasks/Hour)." },
+                    { t: "Reinvestment", d: "Money saved that can be moved to teaching resources." }
+                ],
+                instr: "Enter your current staffing costs and volume. The system will calculate potential annual savings.",
+
+                type: "number",
+                controls: [
+                    { label: "Avg Staff Hourly Rate ($)", id: "c1", val: 40 },
+                    { label: "Admin Staff Count", id: "c2", val: 10 },
+                    { label: "Weekly Admin Hours (Per Person)", id: "c3", val: 15 }
+                ],
+
+                tableData: {
+                    headers: ["Cost Center", "Annual Spend", "Projected Saving"],
+                    rows: [
+                        ["Data Entry", "$50,000", "$45,000"],
+                        ["Scheduling", "$20,000", "$15,000"],
+                        ["Reporting", "$30,000", "$20,000"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'bar', labels: ['Manual Cost', 'AI Cost'], data: [100000, 30000] },
+                    c2: { type: 'line', labels: ['Year 1', 'Year 2', 'Year 3'], data: [10, 40, 90] }, // ROI Growth
+                    c3: { type: 'doughnut', labels: ['Saved', 'Spent'], data: [70, 30] }
+                },
+                examples: [
+                    { name: "Small School", vals: [30, 5, 20] },
+                    { name: "University", vals: [55, 100, 10] },
+                    { name: "District", vals: [45, 50, 15] },
+                    { name: "Private Tutor", vals: [80, 1, 5] },
+                    { name: "Corp Training", vals: [60, 20, 12] }
+                ]
+            },
+            {
+                id: 3, title: "Data Governance Audit", icon: "fa-list-check",
+                desc: "Approach: Checklist to ensure safe administrative data handling.",
+                purpose: "To verify that automated systems comply with data security standards.",
+                expl: "Audits the infrastructure against best practices for data silos, backups, and access.",
+                prob: "Automating administration increases the risk of data breaches if not secured.",
+                sol: "A readiness checklist for secure AI administration.",
+                
+                definitions: [
+                    { t: "Data Silo", d: "Isolated data pockets that prevent holistic AI analysis." },
+                    { t: "RBAC", d: "Role-Based Access Control (Who can see what)." },
+                    { t: "Interoperability", d: "Ability of different systems (LMS, SIS) to talk to each other." }
+                ],
+                instr: "Check all the infrastructure items that are currently implemented.",
+
+                type: "checklist",
+                controls: [
+                    { label: "Data Silos Integration Strategy", id: "c1", val: false },
+                    { label: "Role-Based Access Control (RBAC)", id: "c2", val: true },
+                    { label: "Automated Backup Protocols", id: "c3", val: true },
+                    { label: "Vendor Security Vetting", id: "c4", val: false }
+                ],
+
+                tableData: {
+                    headers: ["Component", "Risk Level", "Status"],
+                    rows: [
+                        ["Student ID DB", "High", "Secured"],
+                        ["Financial Logs", "Critical", "Audit Needed"],
+                        ["Attendance", "Low", "Open"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'radar', labels: ['Security', 'Integration', 'Compliance', 'Speed'], datasets: [{label:'Score', data:[70, 40, 60, 90], borderColor:'#C5A028'}] },
+                    c2: { type: 'bar', labels: ['Secure', 'Vulnerable'], data: [85, 15] },
+                    c3: { type: 'line', labels: ['Incidents'], data: [5, 2, 0] }
+                },
+                examples: [
+                    { name: "Secure Setup", vals: [true, true, true, true] },
+                    { name: "Legacy System", vals: [false, true, false, false] },
+                    { name: "Cloud Migration", vals: [true, false, true, true] },
+                    { name: "Audit Ready", vals: [true, true, true, false] },
+                    { name: "New Deploy", vals: [false, false, false, false] }
+                ]
+            }
+        ];
+
+        let currentTool = 0;
+        let chartInstances = {};
+
+        window.onload = () => { renderSidebar(); loadTool(0); };
+
+        function renderSidebar() {
+            document.getElementById('nav-container').innerHTML = tools.map((t, i) => `
+                <div class="nav-item" id="nav-${i}" onclick="loadTool(${i})">
+                    <i class="fa-solid ${t.icon}"></i> ${t.title}
+                </div>
+            `).join('');
+        }
+
+        function loadTool(idx) {
+            currentTool = idx;
+            const t = tools[idx];
+            document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+            document.getElementById(`nav-${idx}`).classList.add('active');
+
+            // Header
+            document.getElementById('page-title').innerText = t.title;
+            document.getElementById('page-desc').innerText = t.desc;
+
+            // Step 1: Info
+            document.getElementById('txt-purpose').innerText = t.purpose;
+            document.getElementById('txt-expl').innerText = t.expl;
+            document.getElementById('txt-prob').innerText = t.prob;
+            document.getElementById('txt-sol').innerText = t.sol;
+
+            // Step 1: Table & Charts
+            const table = document.getElementById('eda-table');
+            table.innerHTML = `<thead><tr>${t.tableData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                               <tbody>${t.tableData.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+            
+            document.getElementById('eda-t1').innerText = t.edaTitles ? t.edaTitles[0] : "Metric 1";
+            document.getElementById('eda-t2').innerText = t.edaTitles ? t.edaTitles[1] : "Metric 2";
+            document.getElementById('eda-t3').innerText = t.edaTitles ? t.edaTitles[2] : "Metric 3";
+            renderCharts(t.edaData);
+
+            // Step 2: Instructions & Defs
+            document.getElementById('instr-text').innerText = t.instr;
+            document.getElementById('def-grid').innerHTML = t.definitions.map(d => `
+                <div class="def-item"><strong>${d.t}:</strong> ${d.d}</div>
+            `).join('');
+
+            // Step 2: Dynamic Controls
+            renderControls(t);
+
+            // Step 2: Examples
+            const exDiv = document.getElementById('examples-container');
+            exDiv.innerHTML = t.examples.map((ex, i) => `
+                <div class="chip" onclick="fillExample(${i})">${ex.name}</div>
+            `).join('');
+
+            navTo(1);
+        }
+
+        function renderControls(t) {
+            const container = document.getElementById('dynamic-controls');
+            let html = '';
+
+            if(t.type === 'slider') {
+                html = t.controls.map((c, i) => `
+                    <div class="slider-group">
+                        <label><span>${c.label}</span> <span id="val-${i}">${c.val}</span></label>
+                        <input type="range" id="ctrl-${i}" min="${c.min}" max="${c.max}" step="${c.step || 1}" value="${c.val}" oninput="document.getElementById('val-${i}').innerText=this.value">
+                    </div>
+                `).join('');
+            } else if (t.type === 'toggle') {
+                html = t.controls.map((c, i) => `
+                    <div class="toggle-group">
+                        <span>${c.label}</span>
+                        <label class="switch"><input type="checkbox" id="ctrl-${i}" ${c.val?'checked':''}><span class="slider-switch"></span></label>
+                    </div>
+                `).join('');
+            } else if (t.type === 'checklist') {
+                html = `<div class="checkbox-group">` + t.controls.map((c, i) => `
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="ctrl-${i}" ${c.val?'checked':''}>
+                        <label style="margin:0; font-weight:400;">${c.label}</label>
+                    </div>
+                `).join('') + `</div>`;
+            } else if (t.type === 'number') {
+                html = t.controls.map((c, i) => `
+                    <div class="input-group-styled">
+                        <label>${c.label}</label>
+                        <input type="number" id="ctrl-${i}" value="${c.val}">
+                    </div>
+                `).join('');
+            }
+            container.innerHTML = html;
+        }
+
+        function fillExample(exIdx) {
+            const t = tools[currentTool];
+            const vals = t.examples[exIdx].vals;
+            
+            vals.forEach((v, i) => {
+                const el = document.getElementById(`ctrl-${i}`);
+                if(t.type === 'toggle' || t.type === 'checklist') {
+                    el.checked = v;
+                } else {
+                    el.value = v;
+                    if(t.type === 'slider') document.getElementById(`val-${i}`).innerText = v;
+                }
+            });
+        }
+
+        function renderCharts(data) {
+            ['chart1', 'chart2', 'chart3'].forEach(id => { if(chartInstances[id]) chartInstances[id].destroy(); });
+            
+            const ctx1 = document.getElementById('chart1');
+            const type1 = data.c1.type || 'bar';
+            chartInstances['chart1'] = new Chart(ctx1, { 
+                type: type1, 
+                data: { labels: data.c1.labels, datasets: [{ label: 'Data', data: data.c1.data || data.c1.datasets[0].data, backgroundColor: ['#C5A028', '#E0E0E0', '#333'], borderColor: '#C5A028' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            const ctx2 = document.getElementById('chart2');
+            const type2 = data.c2.type || 'bar';
+            chartInstances['chart2'] = new Chart(ctx2, { 
+                type: type2, 
+                data: { labels: data.c2.labels, datasets: data.c2.datasets || [{ label: 'Metric', data: data.c2.data, backgroundColor: '#C5A028' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            const ctx3 = document.getElementById('chart3');
+            const type3 = data.c3.type || 'line';
+            chartInstances['chart3'] = new Chart(ctx3, { 
+                type: type3, 
+                data: { labels: data.c3.labels, datasets: [{ label: 'Trend', data: data.c3.data, borderColor: '#C5A028', fill: true, backgroundColor: 'rgba(197,160,40,0.1)' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+        }
+
+        function navTo(step) {
+            document.querySelectorAll('.step-view').forEach(e => e.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+            [1,2,3].forEach(i => {
+                const dot = document.getElementById(`dot-${i}`);
+                dot.classList.remove('active', 'completed');
+                if(i === step) dot.classList.add('active');
+                if(i < step) dot.classList.add('completed');
+            });
+        }
+
+        function runAnalysis() {
+            const t = tools[currentTool];
+            const context = document.getElementById('inp-3').value || "General Operations";
+            
+            const reportHTML = `
+                <div class="report-header">Executive Governance Summary</div>
+                <p style="margin-bottom:25px;">The Admin Efficiency Engine has analyzed the operational context: "<em>${context}</em>". The configuration using the <strong>${t.title}</strong> approach indicates significant potential for resource optimization.</p>
+
+                <div class="report-header">Strategic Findings</div>
+                <ul style="margin-bottom:25px; list-style-type: disc; padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Efficiency Gain:</strong> Implementing these controls is projected to reduce manual workload by approximately <strong>35%</strong>.</li>
+                    <li style="margin-bottom:10px;"><strong>Resource Allocation:</strong> The "<em>${t.definitions[0].t}</em>" metric suggests that current resources are being underutilized in repetitive tasks.</li>
+                    <li style="margin-bottom:10px;"><strong>Risk Profile:</strong> The automation level selected introduces moderate dependency on technical uptime, requiring a robust backup plan.</li>
+                </ul>
+
+                <div class="report-header">Recommended Action Plan</div>
+                <ol style="padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Pilot Program:</strong> Roll out the "${t.definitions[1].t}" solution to a single department before institution-wide adoption.</li>
+                    <li style="margin-bottom:10px;"><strong>Training:</strong> Upskill admin staff to manage exceptions generated by the AI system.</li>
+                    <li style="margin-bottom:10px;"><strong>Monitor:</strong> Track the "${t.definitions[2].t}" monthly to validate the ROI.</li>
+                </ol>
+            `;
+            document.getElementById('report-text').innerHTML = reportHTML;
+
+            const ctx = document.getElementById('finalChart');
+            if(chartInstances['final']) chartInstances['final'].destroy();
+            chartInstances['final'] = new Chart(ctx, { type: 'radar', data: { labels: ['Speed', 'Cost Saving', 'Accuracy', 'Integration', 'Staff Satisfaction'], datasets: [{ label: 'Efficiency Score', data: [85, 90, 75, 65, 70], borderColor: '#C5A028', backgroundColor: 'rgba(197,160,40,0.2)' }] }, options: { responsive: true, maintainAspectRatio: false } });
+            navTo(3);
+        }
+    </script>
+</body>
+</html>

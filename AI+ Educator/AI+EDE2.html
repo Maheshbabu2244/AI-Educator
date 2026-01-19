@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI+ Educator | Module 2 Classroom AI</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- LUXURY GOLD/WHITE THEME --- */
+        :root {
+            --gold: #C5A028;
+            --gold-light: #F3E5AB;
+            --dark: #1E1E1E;
+            --white: #FFFFFF;
+            --bg: #FAFAFA;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg);
+            color: #333;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, h4, th { font-family: 'Playfair Display', serif; }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 320px;
+            background: var(--white);
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.02);
+        }
+
+        .brand-header { padding: 30px; text-align: center; border-bottom: 1px solid #f0f0f0; }
+        .brand-logo { font-size: 1.8rem; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
+        .nav-scroll { padding: 20px; overflow-y: auto; flex: 1; }
+
+        .nav-item {
+            padding: 15px 20px; margin-bottom: 8px; border-radius: 8px;
+            cursor: pointer; color: #666; transition: all 0.3s;
+            display: flex; align-items: center; gap: 15px; font-size: 0.95rem; font-weight: 500;
+        }
+        .nav-item:hover { background: rgba(197, 160, 40, 0.05); color: var(--gold); }
+        .nav-item.active { background: linear-gradient(135deg, var(--gold), #a6841b); color: white; box-shadow: 0 4px 15px rgba(197, 160, 40, 0.3); }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { flex: 1; overflow-y: auto; padding: 40px 60px; }
+        .container { max-width: 950px; margin: 0 auto; padding-bottom: 100px; }
+
+        /* --- WIZARD PROGRESS --- */
+        .progress-bar { display: flex; justify-content: center; margin-bottom: 50px; gap: 20px; }
+        .step-bubble {
+            width: 45px; height: 45px; background: var(--white); border: 2px solid #ddd;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: #ccc; font-size: 16px; position: relative;
+        }
+        .step-bubble.active { border-color: var(--gold); background: var(--gold); color: white; }
+        .step-bubble.completed { background: #eee; border-color: #eee; color: #888; }
+
+        /* --- CARDS --- */
+        .step-view { display: none; animation: fadeIn 0.8s ease; }
+        .step-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--white); border-radius: 12px; padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 40px; position: relative;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--gold); border-radius: 12px 0 0 12px;
+        }
+        .card-title { font-size: 1.5rem; margin-bottom: 30px; color: #222; display: flex; align-items: center; gap: 12px; }
+        .card-title i { color: var(--gold); }
+
+        /* --- KNOWLEDGE GRID --- */
+        .knowledge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+        .info-block h4 { color: var(--gold); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .info-block p { font-size: 0.95rem; line-height: 1.6; color: #555; }
+
+        /* --- TABLE --- */
+        .data-table-wrapper { overflow-x: auto; margin-bottom: 40px; border-radius: 8px; border: 1px solid #eee; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .data-table th { background: #f4f4f4; text-align: left; padding: 15px; color: #444; font-weight: 600; }
+        .data-table td { padding: 15px; border-top: 1px solid #eee; color: #666; }
+        .data-table tr:hover { background: #fafafa; }
+
+        /* --- VERTICAL CHARTS --- */
+        .chart-stack { display: flex; flex-direction: column; gap: 40px; }
+        .chart-box { background: #fff; border: 1px solid #f0f0f0; border-radius: 10px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+        .chart-box h5 { text-align: center; margin-bottom: 20px; color: #777; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
+        .chart-container-inner { height: 350px; width: 100%; }
+
+        /* --- INPUTS & EXAMPLES --- */
+        .example-grid {
+            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; 
+            padding-bottom: 20px; border-bottom: 1px solid #eee;
+        }
+        .example-chip {
+            background: #f0f0f0; padding: 8px 16px; border-radius: 20px; 
+            font-size: 0.85rem; cursor: pointer; transition: 0.2s; border: 1px solid transparent;
+            color: #555;
+        }
+        .example-chip:hover { background: var(--white); border-color: var(--gold); color: var(--gold); }
+        
+        label { display: block; font-weight: 700; margin-bottom: 10px; color: #333; font-size: 0.9rem; }
+        input, select, textarea {
+            width: 100%; padding: 16px; border: 1px solid #ddd; border-radius: 6px;
+            font-family: 'Lato'; font-size: 1rem; background: #fdfdfd; margin-bottom: 25px; transition: 0.3s;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); background: #fff; }
+
+        /* --- BUTTONS --- */
+        .btn-row { display: flex; justify-content: flex-end; margin-top: 20px; gap: 15px; }
+        .btn { padding: 14px 35px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-gold { background: var(--gold); color: white; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(197, 160, 40, 0.3); }
+        .btn-outline { background: transparent; border: 1px solid #ccc; color: #666; }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+        /* --- REPORT --- */
+        .report-box { background: #fcfcfc; padding: 40px; border: 1px solid #eee; font-size: 1.05rem; line-height: 1.8; color: #444; }
+        .report-header { color: var(--gold); font-size: 1rem; margin-bottom: 15px; text-transform: uppercase; font-family: 'Playfair Display', serif; border-bottom: 1px solid #eee; padding-bottom: 5px; font-weight: 700; margin-top: 25px; }
+        .report-header:first-child { margin-top: 0; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="brand-header">
+            <div class="brand-logo">AI+ EDUCATOR</div>
+            <p style="color:#999; font-size:0.75rem; margin-top:5px; letter-spacing:1px;">MODULE 2 CLASSROOM AI</p>
+        </div>
+        <div class="nav-scroll" id="nav-container"></div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            
+            <h1 id="page-title" style="margin-bottom: 10px; font-size: 2.2rem;">Loading...</h1>
+            <p id="page-desc" style="color: #666; margin-bottom: 40px; font-size: 1.1rem;">...</p>
+
+            <div class="progress-bar" id="wizard-nav">
+                <div class="step-bubble active" id="dot-1">1</div>
+                <div class="step-bubble" id="dot-2">2</div>
+                <div class="step-bubble" id="dot-3">3</div>
+            </div>
+
+            <div id="step-1" class="step-view active">
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-book-open"></i> Module 2 Intelligence</h2>
+                    <div class="knowledge-grid">
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-bullseye"></i> Purpose</h4>
+                            <p id="txt-purpose"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-microchip"></i> Technical Logic</h4>
+                            <p id="txt-expl"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-triangle-exclamation"></i> Challenge</h4>
+                            <p id="txt-prob"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-lightbulb"></i> Solution</h4>
+                            <p id="txt-sol"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Classroom Trends Analysis</h2>
+                    
+                    <h4 style="margin-bottom: 15px; color:#444;">Dataset Summary</h4>
+                    <div class="data-table-wrapper">
+                        <table class="data-table" id="eda-table"></table>
+                    </div>
+
+                    <h4 style="margin-bottom: 20px; margin-top: 40px; color:#444;">Visual Trends</h4>
+                    <div class="chart-stack">
+                        <div class="chart-box">
+                            <h5 id="eda-t1">Metric 1</h5>
+                            <div class="chart-container-inner"><canvas id="chart1"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h5 id="eda-t2">Metric 2</h5>
+                            <div class="chart-container-inner"><canvas id="chart2"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h5 id="eda-t3">Metric 3</h5>
+                            <div class="chart-container-inner"><canvas id="chart3"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-gold" onclick="navTo(2)">Configure Inputs <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <div id="step-2" class="step-view">
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-sliders"></i> Manual Configuration</h2>
+                    <p style="margin-bottom:20px; color:#666;">Select an example to auto-fill or enter your classroom details.</p>
+
+                    <label style="color:var(--gold); font-size:0.8rem; text-transform:uppercase; margin-bottom:15px;">Fast-Track Examples (Click to Fill)</label>
+                    <div class="example-grid" id="examples-container">
+                        </div>
+
+                    <label id="lbl-1">Input 1</label>
+                    <input type="text" id="inp-1">
+
+                    <label id="lbl-2">Input 2</label>
+                    <input type="text" id="inp-2">
+
+                    <label id="lbl-3">Input 3</label>
+                    <textarea id="inp-3" rows="4"></textarea>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-outline" onclick="navTo(1)">Back</button>
+                    <button class="btn btn-gold" onclick="runAnalysis()">Run Classroom Engine <i class="fa-solid fa-bolt"></i></button>
+                </div>
+            </div>
+
+            <div id="step-3" class="step-view">
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-file-contract"></i> Strategic AI Assessment</h2>
+                    <div class="report-box" id="report-text"></div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-bullseye"></i> Readiness Visualization</h2>
+                    <div style="height: 400px; width: 100%;">
+                        <canvas id="finalChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-outline" onclick="navTo(2)">Edit</button>
+                    <button class="btn btn-gold" onclick="window.print()">Print Report</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- DATA STORE BASED ON PDF MODULE 2 ---
+        const tools = [
+            {
+                id: 0, title: "Classroom AI Market Projector", icon: "fa-chart-pie",
+                desc: "Project ROI based on the $173.39B growth of AI in classrooms by 2033.",
+                purpose: "To help schools justify budget allocation for AI tools by demonstrating long-term market value.",
+                expl: "Uses the 47% CAGR from 2023-2033 to forecast the value and adoption rate of classroom technologies.",
+                prob: "Schools hesitate to invest due to unclear long-term financial benefits.",
+                sol: "A calculator showing the projected value of 'AI in the Classroom' investments.",
+                
+                labels: ["Institution Size", "Current AI Budget", "Projection Year"],
+                edaTitles: ["Global Market Growth (2023-2033)", "Adoption by Region", "Budget Allocation"],
+                
+                tableData: {
+                    headers: ["Year", "Market Size (USD)", "Growth Rate", "Key Driver"],
+                    rows: [
+                        ["2023", "$3.68 Billion", "Baseline", "Early Adopters"],
+                        ["2028", "$45.2 Billion", "47% CAGR", "Personalization"],
+                        ["2033", "$173.39 Billion", "Maturity", "General AI"]
+                    ] 
+                },
+                
+                edaData: {
+                    c1: { type: 'bar', labels: ['2023', '2028', '2033'], data: [3.68, 45.2, 173.39] },
+                    c2: { type: 'pie', labels: ['Hardware', 'Software', 'Service'], data: [30, 50, 20] },
+                    c3: { type: 'line', labels: ['Adoption %'], data: [15, 45, 85] }
+                },
+                examples: [
+                    ["Small School (500)", "$10,000", "2028"],
+                    ["University (20k)", "$500,000", "2030"],
+                    ["District (50k)", "$1M", "2033"],
+                    ["Private Academy", "$50,000", "2025"],
+                    ["Online College", "$250,000", "2028"]
+                ]
+            },
+            {
+                id: 1, title: "Personalized Learning Architect", icon: "fa-user-pen",
+                desc: "Design 'tailored learning' paths using AI-driven analytics.",
+                purpose: "To transition from 'one-size-fits-all' to 'customized information' for every student.",
+                expl: "Analyzes student data points (grades, speed, preferences) to recommend adaptive content strategies.",
+                prob: "Teachers cannot manually personalize content for 30+ students simultaneously.",
+                sol: "An architect tool that maps AI tools to specific personalization needs.",
+                
+                labels: ["Subject Area", "Class Size", "Goal (e.g. Retention)"],
+                edaTitles: ["Personalization Impact", "Student Engagement", "Retention Rates"],
+                
+                tableData: {
+                    headers: ["Strategy", "Teacher Effort", "Student Impact", "AI Tool Type"],
+                    rows: [
+                        ["Static Content", "High", "Low", "None"],
+                        ["Adaptive Quiz", "Low", "Med", "Narrow AI"],
+                        ["AI Tutor", "Low", "High", "Generative AI"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'bar', labels: ['Static', 'Adaptive', 'AI Tutor'], data: [20, 55, 85] },
+                    c2: { type: 'doughnut', labels: ['Engaged', 'Passive'], data: [70, 30] },
+                    c3: { type: 'line', labels: ['Week 1', 'Week 4', 'Week 8'], data: [60, 75, 90] }
+                },
+                examples: [
+                    ["Mathematics", "30 Students", "Improve Test Scores"],
+                    ["History", "100 Students", "Increase Reading"],
+                    ["Science", "25 Students", "Lab Simulation"],
+                    ["ESL", "15 Students", "Language Fluency"],
+                    ["Coding", "50 Students", "Debug Skills"]
+                ]
+            },
+            {
+                id: 2, title: "Gamification & Engagement Scorer", icon: "fa-gamepad",
+                desc: "Boost interactivity using 'gamification' and 'collaborative tools'.",
+                purpose: "To combat student disengagement by integrating game mechanics into the curriculum.",
+                expl: "Scores lesson plans based on interactivity elements: Points, Leaderboards, Instant Feedback, and VR.",
+                prob: "Traditional lectures often fail to maintain student attention.",
+                sol: "An engagement scorer that suggests specific gamification layers.",
+                
+                labels: ["Course Type", "Current Engagement", "Target Metric"],
+                edaTitles: ["Gamification Uplift", "Participation Rate", "Completion Rate"],
+                
+                tableData: {
+                    headers: ["Technique", "Engagement Lift", "Implementation Cost", "Type"],
+                    rows: [
+                        ["Badges", "+15%", "Low", "Passive"],
+                        ["Leaderboards", "+25%", "Low", "Competitive"],
+                        ["VR Sim", "+60%", "High", "Immersive"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'bar', labels: ['Badges', 'Leaderboard', 'VR'], data: [15, 25, 60] },
+                    c2: { type: 'pie', labels: ['Active', 'Drop-out'], data: [85, 15] },
+                    c3: { type: 'line', labels: ['Q1', 'Q2', 'Q3'], data: [50, 70, 85] }
+                },
+                examples: [
+                    ["K-12 Math", "Low", "Homework Completion"],
+                    ["Univ History", "Medium", "Class Discussion"],
+                    ["Corp Training", "Low", "Module Finish Rate"],
+                    ["Med School", "High", "Surgery Sim"],
+                    ["Language App", "High", "Daily Streak"]
+                ]
+            },
+            {
+                id: 3, title: "Blended Learning Optimizer", icon: "fa-laptop-house",
+                desc: "Balance 'flipped classrooms' and hybrid models for efficiency.",
+                purpose: "To optimize the mix of face-to-face and online AI-driven instruction.",
+                expl: "Calculates the ideal ratio of in-person vs. AI instruction based on subject complexity and resource availability.",
+                prob: "Schools struggle to find the right balance between tech and human teaching.",
+                sol: "An optimizer identifying the 'Sweet Spot' for blended learning.",
+                
+                labels: ["Subject", "Online Ratio (%)", "In-Person Ratio (%)"],
+                edaTitles: ["Blended Efficacy", "Resource Savings", "Teacher Satisfaction"],
+                
+                tableData: {
+                    headers: ["Model", "Online %", "In-Person %", "Outcome Score"],
+                    rows: [
+                        ["Traditional", "10%", "90%", "70/100"],
+                        ["Flipped", "60%", "40%", "92/100"],
+                        ["Remote", "100%", "0%", "65/100"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'bar', labels: ['Traditional', 'Flipped', 'Remote'], data: [70, 92, 65] },
+                    c2: { type: 'doughnut', labels: ['Online', 'Offline'], data: [60, 40] },
+                    c3: { type: 'line', labels: ['Efficiency'], data: [50, 80, 75] }
+                },
+                examples: [
+                    ["Physics", "50%", "50%"],
+                    ["Literature", "30%", "70%"],
+                    ["Coding Boot", "80%", "20%"],
+                    ["Art Class", "10%", "90%"],
+                    ["MBA", "60%", "40%"]
+                ]
+            }
+        ];
+
+        let currentTool = 0;
+        let chartInstances = {};
+
+        window.onload = () => { renderSidebar(); loadTool(0); };
+
+        function renderSidebar() {
+            document.getElementById('nav-container').innerHTML = tools.map((t, i) => `
+                <div class="nav-item" id="nav-${i}" onclick="loadTool(${i})">
+                    <i class="fa-solid ${t.icon}"></i> ${t.title}
+                </div>
+            `).join('');
+        }
+
+        function loadTool(index) {
+            currentTool = index;
+            const t = tools[index];
+            document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+            document.getElementById(`nav-${index}`).classList.add('active');
+
+            document.getElementById('page-title').innerText = t.title;
+            document.getElementById('page-desc').innerText = t.desc;
+
+            // Step 1 Text
+            document.getElementById('txt-purpose').innerText = t.purpose;
+            document.getElementById('txt-expl').innerText = t.expl;
+            document.getElementById('txt-prob').innerText = t.prob;
+            document.getElementById('txt-sol').innerText = t.sol;
+            
+            // Step 1 Table
+            const table = document.getElementById('eda-table');
+            table.innerHTML = `<thead><tr>${t.tableData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                               <tbody>${t.tableData.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+            // Step 1 Charts
+            document.getElementById('eda-t1').innerText = t.edaTitles[0];
+            document.getElementById('eda-t2').innerText = t.edaTitles[1];
+            document.getElementById('eda-t3').innerText = t.edaTitles[2];
+            renderCharts(t.edaData);
+
+            // Step 2 Inputs
+            document.getElementById('lbl-1').innerText = t.labels[0];
+            document.getElementById('lbl-2').innerText = t.labels[1];
+            document.getElementById('lbl-3').innerText = t.labels[2];
+
+            // Step 2 Examples
+            const exContainer = document.getElementById('examples-container');
+            exContainer.innerHTML = t.examples.map((ex, i) => `
+                <div class="example-chip" onclick="fillExample(${index}, ${i})">${ex[0]}</div>
+            `).join('');
+
+            // Reset Fields
+            document.getElementById('inp-1').value = '';
+            document.getElementById('inp-2').value = '';
+            document.getElementById('inp-3').value = '';
+            navTo(1);
+        }
+
+        function fillExample(tIdx, eIdx) {
+            const d = tools[tIdx].examples[eIdx];
+            document.getElementById('inp-1').value = d[0];
+            document.getElementById('inp-2').value = d[1];
+            document.getElementById('inp-3').value = d[2];
+        }
+
+        function renderCharts(data) {
+            ['chart1', 'chart2', 'chart3'].forEach(id => { if(chartInstances[id]) chartInstances[id].destroy(); });
+            
+            const ctx1 = document.getElementById('chart1');
+            chartInstances['chart1'] = new Chart(ctx1, { 
+                type: data.c1.type, 
+                data: { labels: data.c1.labels, datasets: [{ label: 'Data', data: data.c1.data, backgroundColor: ['#C5A028', '#E0E0E0', '#333', '#F3E5AB'], borderColor: '#C5A028' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            const ctx2 = document.getElementById('chart2');
+            chartInstances['chart2'] = new Chart(ctx2, { 
+                type: data.c2.type, 
+                data: { labels: data.c2.labels, datasets: [{ label: 'Metric', data: data.c2.data, backgroundColor: '#C5A028' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            const ctx3 = document.getElementById('chart3');
+            chartInstances['chart3'] = new Chart(ctx3, { 
+                type: data.c3.type, 
+                data: { labels: data.c3.labels, datasets: [{ label: 'Trend', data: data.c3.data, borderColor: '#C5A028', fill: true, backgroundColor: 'rgba(197,160,40,0.1)' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+        }
+
+        function navTo(step) {
+            document.querySelectorAll('.step-view').forEach(e => e.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+            [1,2,3].forEach(i => {
+                const dot = document.getElementById(`dot-${i}`);
+                dot.classList.remove('active', 'completed');
+                if(i === step) dot.classList.add('active');
+                if(i < step) dot.classList.add('completed');
+            });
+        }
+
+        function runAnalysis() {
+            const v1 = document.getElementById('inp-1').value || "Classroom Context";
+            const v2 = document.getElementById('inp-2').value || "Configuration";
+            const v3 = document.getElementById('inp-3').value || "Goal";
+            
+            const reportHTML = `
+                <div class="report-header">Executive Governance Summary</div>
+                <p style="margin-bottom:25px;">The Module 2 Governance Engine has analyzed the classroom initiative regarding <strong>${v1}</strong>. Given the configuration <strong>${v2}</strong> and the goal of <strong>${v3}</strong>, the system identifies strong alignment with the 47% CAGR growth trajectory of the global classroom AI market.</p>
+
+                <div class="report-header">Strategic Findings</div>
+                <ul style="margin-bottom:25px; list-style-type: disc; padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Personalization Efficacy:</strong> The current setup facilitates "customized learning paths," which is critical for scaling education quality.</li>
+                    <li style="margin-bottom:10px;"><strong>Engagement Metrics:</strong> The integration of gamified elements (e.g., ${v2}) is projected to increase student participation by up to 25%.</li>
+                    <li style="margin-bottom:10px;"><strong>Market Value:</strong> Investing in this specific "Narrow AI" application positions the institution to capitalize on the $173.39B market maturity by 2033.</li>
+                </ul>
+
+                <div class="report-header">Recommended Action Plan</div>
+                <ol style="padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Adopt Blended Learning:</strong> Shift 40% of instruction to AI-driven "flipped classroom" models to optimize teacher time.</li>
+                    <li style="margin-bottom:10px;"><strong>Data Tracking:</strong> Implement real-time progress tracking to ensure the personalization engine improves over time.</li>
+                    <li style="margin-bottom:10px;"><strong>Gamify Feedback:</strong> Introduce "instant feedback" loops to maintain the engagement levels identified in the analysis.</li>
+                </ol>
+            `;
+            document.getElementById('report-text').innerHTML = reportHTML;
+
+            const ctx = document.getElementById('finalChart');
+            if(chartInstances['final']) chartInstances['final'].destroy();
+            chartInstances['final'] = new Chart(ctx, { type: 'radar', data: { labels: ['Personalization', 'Engagement', 'Market Fit', 'Scalability', 'Tech Readiness'], datasets: [{ label: 'Readiness Score', data: [85, 75, 90, 60, 80], borderColor: '#C5A028', backgroundColor: 'rgba(197,160,40,0.2)' }] }, options: { responsive: true, maintainAspectRatio: false } });
+            navTo(3);
+        }
+    </script>
+</body>
+</html>

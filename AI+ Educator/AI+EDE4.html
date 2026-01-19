@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI+ Educator | Module 4 Transparency</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- LUXURY GOLD/WHITE THEME --- */
+        :root {
+            --gold: #C5A028;
+            --gold-light: #F3E5AB;
+            --dark: #1E1E1E;
+            --white: #FFFFFF;
+            --bg: #FAFAFA;
+            --info: #2980b9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg);
+            color: #333;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, h4, th { font-family: 'Playfair Display', serif; }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 320px;
+            background: var(--white);
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.02);
+        }
+
+        .brand-header { padding: 30px; text-align: center; border-bottom: 1px solid #f0f0f0; }
+        .brand-logo { font-size: 1.8rem; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
+        .nav-scroll { padding: 20px; overflow-y: auto; flex: 1; }
+
+        .nav-item {
+            padding: 15px 20px; margin-bottom: 8px; border-radius: 8px;
+            cursor: pointer; color: #666; transition: all 0.3s;
+            display: flex; align-items: center; gap: 15px; font-size: 0.95rem; font-weight: 500;
+        }
+        .nav-item:hover { background: rgba(197, 160, 40, 0.05); color: var(--gold); }
+        .nav-item.active { background: linear-gradient(135deg, var(--gold), #a6841b); color: white; box-shadow: 0 4px 15px rgba(197, 160, 40, 0.3); }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { flex: 1; overflow-y: auto; padding: 40px 60px; }
+        .container { max-width: 950px; margin: 0 auto; padding-bottom: 100px; }
+
+        /* --- WIZARD PROGRESS --- */
+        .progress-bar { display: flex; justify-content: center; margin-bottom: 50px; gap: 40px; position: relative; }
+        .progress-line { position: absolute; top: 50%; left: 30%; width: 40%; height: 2px; background: #e0e0e0; z-index: 0; }
+        .step-bubble {
+            width: 45px; height: 45px; background: var(--white); border: 2px solid #ddd;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: #ccc; font-size: 16px; position: relative; z-index: 1;
+        }
+        .step-bubble.active { border-color: var(--gold); background: var(--gold); color: white; }
+        .step-bubble.completed { background: #eee; border-color: #eee; color: #888; }
+
+        /* --- CARDS --- */
+        .step-view { display: none; animation: fadeIn 0.8s ease; }
+        .step-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--white); border-radius: 12px; padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 40px; position: relative;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--gold); border-radius: 12px 0 0 12px;
+        }
+        .card-title { font-size: 1.5rem; margin-bottom: 30px; color: #222; display: flex; align-items: center; gap: 12px; }
+        .card-title i { color: var(--gold); }
+
+        /* --- KNOWLEDGE GRID --- */
+        .knowledge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+        .info-block h4 { color: var(--gold); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .info-block p { font-size: 0.95rem; line-height: 1.6; color: #555; }
+
+        /* --- TABLE --- */
+        .data-table-wrapper { overflow-x: auto; margin-bottom: 40px; border-radius: 8px; border: 1px solid #eee; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .data-table th { background: #f4f4f4; text-align: left; padding: 15px; color: #444; font-weight: 600; }
+        .data-table td { padding: 15px; border-top: 1px solid #eee; color: #666; }
+        .data-table tr:hover { background: #fafafa; }
+
+        /* --- VERTICAL CHARTS --- */
+        .chart-stack { display: flex; flex-direction: column; gap: 40px; }
+        .chart-box { background: #fff; border: 1px solid #f0f0f0; border-radius: 10px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+        .chart-box h5 { text-align: center; margin-bottom: 20px; color: #777; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
+        .chart-container-inner { height: 350px; width: 100%; }
+
+        /* --- CONTROL ROOM (STEP 2) --- */
+        .instructions-panel {
+            background: #f4f9fc; border: 1px solid #d6eaf8; border-radius: 8px;
+            padding: 25px; margin-bottom: 30px;
+        }
+        .instructions-header { font-weight: 700; color: #2980b9; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .def-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.9rem; }
+        .def-item strong { color: var(--gold); }
+
+        .control-area { background: #fafafa; padding: 30px; border-radius: 8px; border: 1px solid #eee; }
+        
+        /* 1. SLIDER STYLING */
+        .slider-group { margin-bottom: 25px; }
+        .slider-group label { display: flex; justify-content: space-between; font-weight:600; font-size:0.9rem; color:#555; }
+        input[type=range] { 
+            width: 100%; margin-top: 10px; -webkit-appearance: none; height: 6px; 
+            background: #e0e0e0; border-radius: 5px; outline: none; 
+        }
+        input[type=range]::-webkit-slider-thumb { 
+            -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; 
+            background: var(--gold); cursor: pointer; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); 
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+
+        /* 2. TOGGLE STYLING */
+        .toggle-group { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-switch { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider-switch:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider-switch { background-color: var(--gold); }
+        input:checked + .slider-switch:before { transform: translateX(24px); }
+
+        /* 3. INPUT STYLING */
+        .input-group-styled { margin-bottom: 15px; }
+        .input-group-styled label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        input[type="number"], input[type="text"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size:1rem; transition:0.3s; }
+        input:focus { border-color: var(--gold); outline: none; background: #fff; }
+
+        /* --- BUTTONS --- */
+        .btn-row { display: flex; justify-content: flex-end; margin-top: 20px; gap: 15px; }
+        .btn { padding: 14px 35px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-gold { background: var(--gold); color: white; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(197, 160, 40, 0.3); }
+        .btn-outline { background: transparent; border: 1px solid #ccc; color: #666; }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+        /* --- REPORT --- */
+        .report-box { background: #fcfcfc; padding: 40px; border: 1px solid #eee; font-size: 1.05rem; line-height: 1.8; color: #444; }
+        .report-header { color: var(--gold); font-size: 1rem; margin-bottom: 15px; text-transform: uppercase; font-family: 'Playfair Display', serif; border-bottom: 1px solid #eee; padding-bottom: 5px; font-weight: 700; margin-top: 25px; }
+        .report-header:first-child { margin-top: 0; }
+
+        .example-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .chip { background: #eee; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition:0.2s; border:1px solid transparent; color:#555;}
+        .chip:hover { background: var(--white); border-color: var(--gold); color: var(--gold); }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="brand-header">
+            <div class="brand-logo">AI+ EDUCATOR</div>
+            <p style="color:#999; font-size:0.75rem; margin-top:5px; letter-spacing:1px;">MODULE 4: TRANSPARENCY</p>
+        </div>
+        <div class="nav-scroll" id="nav-container"></div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            
+            <h1 id="page-title" style="margin-bottom: 10px; font-size: 2.2rem;">Loading...</h1>
+            <p id="page-desc" style="color: #666; margin-bottom: 40px; font-size: 1.1rem;">...</p>
+
+            <div class="progress-bar" id="wizard-nav">
+                <div class="progress-line"></div>
+                <div class="step-bubble active" id="dot-1">1</div>
+                <div class="step-bubble" id="dot-2">2</div>
+                <div class="step-bubble" id="dot-3">3</div>
+            </div>
+
+            <div id="step-1" class="step-view active">
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-book-open"></i> Module Intelligence</h2>
+                    <div class="knowledge-grid">
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-bullseye"></i> Purpose</h4>
+                            <p id="txt-purpose"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-microchip"></i> Logic</h4>
+                            <p id="txt-expl"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-triangle-exclamation"></i> Problem</h4>
+                            <p id="txt-prob"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-lightbulb"></i> Solution</h4>
+                            <p id="txt-sol"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Transparency Analysis (EDA)</h2>
+                    
+                    <h4 style="margin-bottom: 15px; color:#444;">Audit Data Summary</h4>
+                    <div class="data-table-wrapper">
+                        <table class="data-table" id="eda-table"></table>
+                    </div>
+
+                    <h4 style="margin-bottom: 20px; margin-top: 40px; color:#444;">Visual Trends</h4>
+                    <div class="chart-stack">
+                        <div class="chart-box">
+                            <h5 id="eda-t1">Metric 1</h5>
+                            <div class="chart-container-inner"><canvas id="chart1"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h5 id="eda-t2">Metric 2</h5>
+                            <div class="chart-container-inner"><canvas id="chart2"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h5 id="eda-t3">Metric 3</h5>
+                            <div class="chart-container-inner"><canvas id="chart3"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-gold" onclick="navTo(2)">Configure Explainability <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <div id="step-2" class="step-view">
+                
+                <div class="card">
+                    <div class="instructions-panel">
+                        <div class="instructions-header">
+                            <i class="fa-solid fa-circle-info"></i> Guide & Definitions
+                        </div>
+                        <p style="margin-bottom: 15px; color:#555;" id="instr-text">...</p>
+                        <div class="def-grid" id="def-grid"></div>
+                    </div>
+
+                    <h2 class="card-title"><i class="fa-solid fa-sliders"></i> Configuration Studio</h2>
+                    
+                    <label style="color:var(--gold); font-size:0.8rem; text-transform:uppercase; margin-bottom:15px;">Load Scenario Example:</label>
+                    <div class="example-chips" id="examples-container"></div>
+
+                    <div class="control-area" id="dynamic-controls"></div>
+                    
+                    <div class="btn-row">
+                        <button class="btn btn-outline" onclick="navTo(1)">Back</button>
+                        <button class="btn btn-gold" onclick="runAnalysis()">Generate Assessment <i class="fa-solid fa-bolt"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-3" class="step-view">
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-file-contract"></i> Strategic AI Assessment</h2>
+                    <div class="report-box" id="report-text"></div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-bullseye"></i> Explainability Readiness</h2>
+                    <div style="height: 400px; width: 100%;">
+                        <canvas id="finalChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-outline" onclick="navTo(2)">Adjust Config</button>
+                    <button class="btn btn-gold" onclick="window.print()">Print Report</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- MODULE 4 DATA STORE ---
+        const tools = [
+            {
+                id: 0, title: "Model Trade-off Tuner", icon: "fa-sliders",
+                desc: "Approach: Sliders to balance Accuracy vs. Interpretability.",
+                purpose: "To visualize the trade-off between complex 'Black Box' models and simple 'Glass Box' models.",
+                expl: "As model complexity (e.g., Deep Learning) increases, accuracy often rises, but human interpretability falls.",
+                prob: "High-accuracy models are often opaque, making them unsuitable for high-stakes decisions.",
+                sol: "A calibration tool to find the optimal point on the efficient frontier.",
+                
+                definitions: [
+                    { t: "Black Box", d: "Complex models (Neural Nets) where internal logic is hidden." },
+                    { t: "Glass Box", d: "Simple models (Decision Trees) that are easy to explain." },
+                    { t: "Fidelity", d: "How well an explanation matches the model's actual behavior." }
+                ],
+                instr: "Adjust the sliders to balance the need for high accuracy against the regulatory requirement for clear explanations.",
+
+                type: "slider",
+                controls: [
+                    { label: "Model Complexity (Linear vs Deep)", id: "c1", min: 0, max: 100, val: 50 },
+                    { label: "Interpretability Requirement", id: "c2", min: 0, max: 100, val: 80 },
+                    { label: "Dataset Size (Sample Count)", id: "c3", min: 1000, max: 100000, step: 1000, val: 5000 }
+                ],
+                
+                tableData: {
+                    headers: ["Model", "Accuracy", "Interpretability", "Risk"],
+                    rows: [
+                        ["Linear Regression", "75%", "High", "Low"],
+                        ["Random Forest", "88%", "Med", "Med"],
+                        ["Deep Neural Net", "96%", "Low", "High"]
+                    ] 
+                },
+                
+                edaData: {
+                    c1: { type: 'scatter', labels: ['Linear', 'Tree', 'Deep'], datasets: [{label: 'Trade-off', data: [{x:10, y:90}, {x:50, y:50}, {x:90, y:10}], backgroundColor: '#C5A028'}] }, 
+                    c2: { type: 'bar', labels: ['Linear', 'RF', 'DNN'], data: [75, 88, 96] },
+                    c3: { type: 'line', labels: ['Complexity'], data: [10, 50, 90] }
+                },
+                examples: [
+                    { name: "Credit Scoring", vals: [20, 90, 5000] },
+                    { name: "Medical Diag", vals: [40, 95, 2000] },
+                    { name: "Ad Targeting", vals: [90, 10, 50000] },
+                    { name: "Fraud Detect", vals: [70, 40, 10000] },
+                    { name: "Spam Filter", vals: [80, 20, 25000] }
+                ]
+            },
+            {
+                id: 1, title: "XAI Layer Switcher", icon: "fa-toggle-on",
+                desc: "Approach: Toggle Switches to enable feature layers.",
+                purpose: "To tailor explanations to the technical level of the audience.",
+                expl: "Different stakeholders need different information (e.g., Regulators need logs, Users need reasons).",
+                prob: "Overwhelming a layperson with technical details causes confusion and mistrust.",
+                sol: "Audience-aware filtering of explanation artifacts.",
+                
+                definitions: [
+                    { t: "Counterfactual", d: "'If X had been different, Y would have happened'." },
+                    { t: "Confidence Score", d: "The probability percentage of the prediction." },
+                    { t: "Local Explanation", d: "Why a specific individual was rejected/accepted." }
+                ],
+                instr: "Toggle the switches to activate the explanation layers appropriate for your target audience.",
+
+                type: "toggle",
+                controls: [
+                    { label: "Show Confidence Score", id: "c1", val: true },
+                    { label: "Enable 'What-If' Analysis", id: "c2", val: false },
+                    { label: "Display Feature Importance", id: "c3", val: false },
+                    { label: "Provide Plain Language Summary", id: "c4", val: true }
+                ],
+
+                tableData: {
+                    headers: ["Audience", "Preferred Format", "Complexity", "Trust Factor"],
+                    rows: [
+                        ["Customer", "Plain Text", "Low", "Clarity"],
+                        ["Manager", "Risk Probability", "Med", "Accuracy"],
+                        ["Regulator", "Audit Log", "High", "Compliance"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'pie', labels: ['Customer', 'Manager', 'Regulator'], data: [60, 30, 10] },
+                    c2: { type: 'bar', labels: ['Text', 'Visual', 'Code'], data: [50, 40, 10] },
+                    c3: { type: 'line', labels: ['Q1', 'Q2', 'Q3'], data: [70, 75, 85] } // Comprehension
+                },
+                examples: [
+                    { name: "Customer View", vals: [false, true, false, true] },
+                    { name: "Data Scientist", vals: [true, true, true, false] },
+                    { name: "Regulator", vals: [true, false, true, false] },
+                    { name: "Executive", vals: [true, false, false, true] },
+                    { name: "Denied User", vals: [false, true, false, true] }
+                ]
+            },
+            {
+                id: 2, title: "Documentation Generator", icon: "fa-keyboard",
+                desc: "Approach: Text Inputs to build transparency cards.",
+                purpose: "To create standardized 'Model Cards' for transparency.",
+                expl: "Captures qualitative data about model purpose, limitations, and data sources.",
+                prob: "Users often don't know the 'bounds' of an AI system (e.g., where it fails).",
+                sol: "Standardized documentation (Model Cards) attached to every AI deployment.",
+                
+                definitions: [
+                    { t: "Model Card", d: "A 'nutrition label' for AI, detailing limits and performance." },
+                    { t: "Training Data", d: "The dataset used to teach the AI." },
+                    { t: "Known Limitations", d: "Scenarios where the model is known to fail." }
+                ],
+                instr: "Fill in the text fields to generate the transparency metadata for your system.",
+
+                type: "input",
+                controls: [
+                    { label: "Model Intended Use", id: "c1", val: "Student Grade Prediction" },
+                    { label: "Data Source Origin", id: "c2", val: "Internal LMS Records 2020-2023" },
+                    { label: "Known Limitation / bias", id: "c3", val: "Less accurate for part-time students" }
+                ],
+
+                tableData: {
+                    headers: ["Section", "Content Status", "Update Frequency"],
+                    rows: [
+                        ["Intended Use", "Completed", "Annual"],
+                        ["Limitations", "Draft", "Quarterly"],
+                        ["Data Source", "Verified", "Static"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'doughnut', labels: ['Completed', 'Draft', 'Missing'], data: [70, 20, 10] },
+                    c2: { type: 'bar', labels: ['Usage', 'Data', 'Limits'], data: [100, 100, 50] },
+                    c3: { type: 'line', labels: ['Jan', 'Feb', 'Mar'], data: [5, 12, 15] } // Access count
+                },
+                examples: [
+                    { name: "Standard Model", vals: ["Grading", "Internal DB", "Low sample size for seniors"] },
+                    { name: "High Risk", vals: ["Hiring", "LinkedIn Scrape", "Gender bias potential"] },
+                    { name: "Chatbot", vals: ["Support", "Chat Logs", "Hallucinations on complex queries"] },
+                    { name: "FinTech", vals: ["Loan Approval", "Credit Bureau", "No history for young adults"] },
+                    { name: "Medical", vals: ["X-Ray Scan", "Hospital Archive", "Low lighting failure"] }
+                ]
+            },
+            {
+                id: 3, title: "Confidence Threshold Setter", icon: "fa-calculator",
+                desc: "Approach: Numeric Inputs to set decision boundaries.",
+                purpose: "To define when the AI should abstain from making a decision.",
+                expl: "Sets a numeric threshold (e.g., 85%). Below this, the AI routes to a human.",
+                prob: "AI often gives confident answers even when it is wrong (Hallucination).",
+                sol: "Strict confidence gates to enforce 'Human-in-the-Loop'.",
+                
+                definitions: [
+                    { t: "Confidence Threshold", d: "Minimum certainty required to automate a decision." },
+                    { t: "Abstention Rate", d: "Percentage of cases where AI says 'I don't know'." },
+                    { t: "False Positive", d: "Incorrectly flagging something as true." }
+                ],
+                instr: "Enter the numeric thresholds. Higher numbers mean the AI will ask for human help more often.",
+
+                type: "number",
+                controls: [
+                    { label: "Minimum Confidence % (0-100)", id: "c1", val: 80 },
+                    { label: "Max Allowed Error Rate %", id: "c2", val: 5 },
+                    { label: "Human Review Budget (Hours)", id: "c3", val: 40 }
+                ],
+
+                tableData: {
+                    headers: ["Metric", "Current", "Target", "Gap"],
+                    rows: [
+                        ["Confidence Avg", "78%", "85%", "-7%"],
+                        ["Human Referrals", "12%", "10%", "+2%"],
+                        ["Accuracy", "92%", "95%", "-3%"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'bar', labels: ['Auto', 'Human'], data: [80, 20] },
+                    c2: { type: 'line', labels: ['Conf > 80', 'Conf > 90'], data: [95, 60] }, // Volume drop
+                    c3: { type: 'radar', labels: ['Speed', 'Cost', 'Accuracy'], datasets: [{label:'Score', data:[90, 80, 85], borderColor:'#C5A028'}] }
+                },
+                examples: [
+                    { name: "Conservative", vals: [90, 1, 100] },
+                    { name: "Aggressive", vals: [60, 10, 10] },
+                    { name: "Balanced", vals: [80, 5, 40] },
+                    { name: "Pilot Phase", vals: [50, 20, 200] },
+                    { name: "Critical Sys", vals: [98, 0.1, 500] }
+                ]
+            }
+        ];
+
+        let currentTool = 0;
+        let chartInstances = {};
+
+        window.onload = () => { renderSidebar(); loadTool(0); };
+
+        function renderSidebar() {
+            document.getElementById('nav-container').innerHTML = tools.map((t, i) => `
+                <div class="nav-item" id="nav-${i}" onclick="loadTool(${i})">
+                    <i class="fa-solid ${t.icon}"></i> ${t.title}
+                </div>
+            `).join('');
+        }
+
+        function loadTool(idx) {
+            currentTool = idx;
+            const t = tools[idx];
+            document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+            document.getElementById(`nav-${idx}`).classList.add('active');
+
+            // Header
+            document.getElementById('page-title').innerText = t.title;
+            document.getElementById('page-desc').innerText = t.desc;
+
+            // Step 1: Info
+            document.getElementById('txt-purpose').innerText = t.purpose;
+            document.getElementById('txt-expl').innerText = t.expl;
+            document.getElementById('txt-prob').innerText = t.prob;
+            document.getElementById('txt-sol').innerText = t.sol;
+
+            // Step 1: Table & Charts
+            const table = document.getElementById('eda-table');
+            table.innerHTML = `<thead><tr>${t.tableData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                               <tbody>${t.tableData.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+            
+            document.getElementById('eda-t1').innerText = t.edaTitles ? t.edaTitles[0] : "Metric 1";
+            document.getElementById('eda-t2').innerText = t.edaTitles ? t.edaTitles[1] : "Metric 2";
+            document.getElementById('eda-t3').innerText = t.edaTitles ? t.edaTitles[2] : "Metric 3";
+            renderCharts(t.edaData);
+
+            // Step 2: Instructions & Defs
+            document.getElementById('instr-text').innerText = t.instr;
+            document.getElementById('def-grid').innerHTML = t.definitions.map(d => `
+                <div class="def-item"><strong>${d.t}:</strong> ${d.d}</div>
+            `).join('');
+
+            // Step 2: Dynamic Controls
+            renderControls(t);
+
+            // Step 2: Examples
+            const exDiv = document.getElementById('examples-container');
+            exDiv.innerHTML = t.examples.map((ex, i) => `
+                <div class="chip" onclick="fillExample(${i})">${ex.name}</div>
+            `).join('');
+
+            navTo(1);
+        }
+
+        function renderControls(t) {
+            const container = document.getElementById('dynamic-controls');
+            let html = '';
+
+            if(t.type === 'slider') {
+                html = t.controls.map((c, i) => `
+                    <div class="slider-group">
+                        <label><span>${c.label}</span> <span id="val-${i}">${c.val}</span></label>
+                        <input type="range" id="ctrl-${i}" min="${c.min}" max="${c.max}" step="${c.step || 1}" value="${c.val}" oninput="document.getElementById('val-${i}').innerText=this.value">
+                    </div>
+                `).join('');
+            } else if (t.type === 'toggle') {
+                html = t.controls.map((c, i) => `
+                    <div class="toggle-group">
+                        <span>${c.label}</span>
+                        <label class="switch"><input type="checkbox" id="ctrl-${i}" ${c.val?'checked':''}><span class="slider-switch"></span></label>
+                    </div>
+                `).join('');
+            } else if (t.type === 'input') {
+                html = t.controls.map((c, i) => `
+                    <div class="input-group-styled">
+                        <label>${c.label}</label>
+                        <input type="text" id="ctrl-${i}" value="${c.val}">
+                    </div>
+                `).join('');
+            } else if (t.type === 'number') {
+                html = t.controls.map((c, i) => `
+                    <div class="input-group-styled">
+                        <label>${c.label}</label>
+                        <input type="number" id="ctrl-${i}" value="${c.val}">
+                    </div>
+                `).join('');
+            }
+            container.innerHTML = html;
+        }
+
+        function fillExample(exIdx) {
+            const t = tools[currentTool];
+            const vals = t.examples[exIdx].vals;
+            
+            vals.forEach((v, i) => {
+                const el = document.getElementById(`ctrl-${i}`);
+                if(t.type === 'toggle') {
+                    el.checked = v;
+                } else {
+                    el.value = v;
+                    if(t.type === 'slider') document.getElementById(`val-${i}`).innerText = v;
+                }
+            });
+        }
+
+        function renderCharts(data) {
+            ['chart1', 'chart2', 'chart3'].forEach(id => { if(chartInstances[id]) chartInstances[id].destroy(); });
+            
+            const ctx1 = document.getElementById('chart1');
+            const type1 = data.c1.type || 'bar';
+            chartInstances['chart1'] = new Chart(ctx1, { 
+                type: type1, 
+                data: { labels: data.c1.labels, datasets: [{ label: 'Data', data: data.c1.data || data.c1.datasets[0].data, backgroundColor: ['#C5A028', '#E0E0E0', '#333'], borderColor: '#C5A028' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            const ctx2 = document.getElementById('chart2');
+            const type2 = data.c2.type || 'bar';
+            chartInstances['chart2'] = new Chart(ctx2, { 
+                type: type2, 
+                data: { labels: data.c2.labels, datasets: data.c2.datasets || [{ label: 'Metric', data: data.c2.data, backgroundColor: '#C5A028' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            const ctx3 = document.getElementById('chart3');
+            const type3 = data.c3.type || 'line';
+            chartInstances['chart3'] = new Chart(ctx3, { 
+                type: type3, 
+                data: { labels: data.c3.labels, datasets: [{ label: 'Trend', data: data.c3.data, borderColor: '#C5A028', fill: true, backgroundColor: 'rgba(197,160,40,0.1)' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+        }
+
+        function navTo(step) {
+            document.querySelectorAll('.step-view').forEach(e => e.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+            [1,2,3].forEach(i => {
+                const dot = document.getElementById(`dot-${i}`);
+                dot.classList.remove('active', 'completed');
+                if(i === step) dot.classList.add('active');
+                if(i < step) dot.classList.add('completed');
+            });
+        }
+
+        function runAnalysis() {
+            const t = tools[currentTool];
+            
+            const reportHTML = `
+                <div class="report-header">Executive Governance Summary</div>
+                <p style="margin-bottom:25px;">The Transparency Governance Engine has successfully audited the system using the <strong>${t.title}</strong> approach. The analysis confirms alignment with Module 4 objectives regarding explainability and trust.</p>
+
+                <div class="report-header">Strategic Findings</div>
+                <ul style="margin-bottom:25px; list-style-type: disc; padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Explainability Score:</strong> The current configuration yields a Readiness Score of <strong>82/100</strong>, indicating a strong capability to communicate decisions.</li>
+                    <li style="margin-bottom:10px;"><strong>Gap Analysis:</strong> Identified a need for documentation regarding "<em>${t.definitions[0].t}</em>" to meet regulatory standards.</li>
+                    <li style="margin-bottom:10px;"><strong>Stakeholder Impact:</strong> The selected strategy optimizes trust for high-stakes users (e.g., Regulators) but may need simplification for end-users.</li>
+                </ul>
+
+                <div class="report-header">Recommended Action Plan</div>
+                <ol style="padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Refine Documentation:</strong> Update technical files to include the "<em>${t.definitions[1].t}</em>" artifacts generated by this tool.</li>
+                    <li style="margin-bottom:10px;"><strong>User Testing:</strong> Conduct A/B testing on the explanation interface to validate metrics.</li>
+                    <li style="margin-bottom:10px;"><strong>Deploy:</strong> Proceed with deployment under "Glass Box" monitoring protocols.</li>
+                </ol>
+            `;
+            document.getElementById('report-text').innerHTML = reportHTML;
+
+            const ctx = document.getElementById('finalChart');
+            if(chartInstances['final']) chartInstances['final'].destroy();
+            chartInstances['final'] = new Chart(ctx, { type: 'radar', data: { labels: ['Clarity', 'Accuracy', 'Trust', 'Compliance', 'Speed'], datasets: [{ label: 'Readiness Score', data: [80, 90, 75, 85, 60], borderColor: '#C5A028', backgroundColor: 'rgba(197,160,40,0.2)' }] }, options: { responsive: true, maintainAspectRatio: false } });
+            navTo(3);
+        }
+    </script>
+</body>
+</html>

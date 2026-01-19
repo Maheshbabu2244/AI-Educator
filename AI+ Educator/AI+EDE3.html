@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI+ Educator | Module 3 Ethics</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- LUXURY THEME --- */
+        :root {
+            --gold: #C5A028;
+            --gold-light: #F3E5AB;
+            --dark: #1E1E1E;
+            --white: #FFFFFF;
+            --bg: #FAFAFA;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg);
+            color: #333;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, h4, th { font-family: 'Playfair Display', serif; }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 320px;
+            background: var(--white);
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.02);
+        }
+
+        .brand-header { padding: 30px; text-align: center; border-bottom: 1px solid #f0f0f0; }
+        .brand-logo { font-size: 1.8rem; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
+        .nav-scroll { padding: 20px; overflow-y: auto; flex: 1; }
+
+        .nav-item {
+            padding: 15px 20px; margin-bottom: 8px; border-radius: 8px;
+            cursor: pointer; color: #666; transition: all 0.3s;
+            display: flex; align-items: center; gap: 15px; font-size: 0.95rem; font-weight: 500;
+        }
+        .nav-item:hover { background: rgba(197, 160, 40, 0.05); color: var(--gold); }
+        .nav-item.active { background: linear-gradient(135deg, var(--gold), #a6841b); color: white; box-shadow: 0 4px 15px rgba(197, 160, 40, 0.3); }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { flex: 1; overflow-y: auto; padding: 40px 60px; }
+        .container { max-width: 950px; margin: 0 auto; padding-bottom: 100px; }
+
+        /* --- WIZARD PROGRESS --- */
+        .progress-bar { display: flex; justify-content: center; margin-bottom: 50px; gap: 40px; position: relative; }
+        .progress-line { position: absolute; top: 50%; left: 30%; width: 40%; height: 2px; background: #e0e0e0; z-index: 0; }
+        .step-bubble {
+            width: 45px; height: 45px; background: var(--white); border: 2px solid #ddd;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: #ccc; font-size: 16px; position: relative; z-index: 1;
+        }
+        .step-bubble.active { border-color: var(--gold); background: var(--gold); color: white; }
+        .step-bubble.completed { background: #eee; border-color: #eee; color: #888; }
+
+        /* --- CARDS --- */
+        .step-view { display: none; animation: fadeIn 0.8s ease; }
+        .step-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--white); border-radius: 12px; padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 40px; position: relative;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--gold); border-radius: 12px 0 0 12px;
+        }
+        .card-title { font-size: 1.5rem; margin-bottom: 30px; color: #222; display: flex; align-items: center; gap: 12px; }
+        .card-title i { color: var(--gold); }
+
+        /* --- KNOWLEDGE GRID --- */
+        .knowledge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+        .info-block h4 { color: var(--gold); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .info-block p { font-size: 0.95rem; line-height: 1.6; color: #555; }
+
+        /* --- TABLE --- */
+        .data-table-wrapper { overflow-x: auto; margin-bottom: 40px; border-radius: 8px; border: 1px solid #eee; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .data-table th { background: #f4f4f4; text-align: left; padding: 15px; color: #444; font-weight: 600; }
+        .data-table td { padding: 15px; border-top: 1px solid #eee; color: #666; }
+        .data-table tr:hover { background: #fafafa; }
+
+        /* --- VISUALIZATION STACK --- */
+        .chart-stack { display: flex; flex-direction: column; gap: 40px; }
+        .chart-box { background: #fff; border: 1px solid #f0f0f0; border-radius: 10px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+        .chart-box h5 { text-align: center; margin-bottom: 20px; color: #777; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
+        .chart-container-inner { height: 350px; width: 100%; }
+
+        /* --- CONTROL ROOM (STEP 2) --- */
+        .instructions-panel {
+            background: #fffcf0; border: 1px solid #f0e6c8; border-radius: 8px;
+            padding: 25px; margin-bottom: 30px;
+        }
+        .instructions-header { font-weight: 700; color: #8a6d3b; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .def-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.9rem; }
+        .def-item strong { color: var(--gold); }
+
+        .control-area { background: #fafafa; padding: 30px; border-radius: 8px; border: 1px solid #eee; }
+        
+        /* Different Inputs for Different Approaches */
+        .slider-group { margin-bottom: 20px; }
+        .slider-group label { display: flex; justify-content: space-between; }
+        input[type=range] { width: 100%; margin-top: 10px; }
+        
+        .toggle-group { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--gold); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .checkbox-item { background: white; padding: 10px; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        
+        input[type="number"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; }
+
+        /* --- BUTTONS --- */
+        .btn-row { display: flex; justify-content: flex-end; margin-top: 20px; gap: 15px; }
+        .btn { padding: 14px 35px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-gold { background: var(--gold); color: white; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(197, 160, 40, 0.3); }
+        .btn-outline { background: transparent; border: 1px solid #ccc; color: #666; }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+        /* --- REPORT --- */
+        .report-box { background: #fcfcfc; padding: 40px; border: 1px solid #eee; font-size: 1.05rem; line-height: 1.8; color: #444; }
+        .report-header { color: var(--gold); font-size: 1rem; margin-bottom: 15px; text-transform: uppercase; font-family: 'Playfair Display', serif; border-bottom: 1px solid #eee; padding-bottom: 5px; font-weight: 700; margin-top: 25px; }
+        .report-header:first-child { margin-top: 0; }
+
+        /* Example Chips */
+        .example-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .chip { background: #eee; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; transition:0.2s;}
+        .chip:hover { background: var(--gold); color: white; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="brand-header">
+            <div class="brand-logo">AI+ EDUCATOR</div>
+            <p style="color:#999; font-size:0.75rem; margin-top:5px; letter-spacing:1px;">MODULE 3: ETHICS</p>
+        </div>
+        <div class="nav-scroll" id="nav-container"></div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            
+            <h1 id="page-title" style="margin-bottom: 10px; font-size: 2.2rem;">Loading...</h1>
+            <p id="page-desc" style="color: #666; margin-bottom: 40px; font-size: 1.1rem;">...</p>
+
+            <div class="progress-bar" id="wizard-nav">
+                <div class="progress-line"></div>
+                <div class="step-bubble active" id="dot-1">1</div>
+                <div class="step-bubble" id="dot-2">2</div>
+                <div class="step-bubble" id="dot-3">3</div>
+            </div>
+
+            <div id="step-1" class="step-view active">
+                
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-book-open"></i> Ethical Intelligence</h2>
+                    <div class="knowledge-grid">
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-bullseye"></i> Goal</h4>
+                            <p id="txt-purpose"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-microchip"></i> Logic</h4>
+                            <p id="txt-expl"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-triangle-exclamation"></i> Risk</h4>
+                            <p id="txt-prob"></p>
+                        </div>
+                        <div class="info-block">
+                            <h4><i class="fa-solid fa-lightbulb"></i> Safeguard</h4>
+                            <p id="txt-sol"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Risk Baseline Analysis</h2>
+                    
+                    <h4 style="margin-bottom: 15px; color:#444;">Threat Landscape Data</h4>
+                    <div class="data-table-wrapper">
+                        <table class="data-table" id="eda-table"></table>
+                    </div>
+
+                    <h4 style="margin-bottom: 20px; margin-top: 40px; color:#444;">Visual Risk Indicators</h4>
+                    <div class="chart-stack">
+                        <div class="chart-box">
+                            <h5 id="eda-t1">Metric 1</h5>
+                            <div class="chart-container-inner"><canvas id="chart1"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h5 id="eda-t2">Metric 2</h5>
+                            <div class="chart-container-inner"><canvas id="chart2"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h5 id="eda-t3">Metric 3</h5>
+                            <div class="chart-container-inner"><canvas id="chart3"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-gold" onclick="navTo(2)">Access Ethical Controls <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <div id="step-2" class="step-view">
+                
+                <div class="card">
+                    <div class="instructions-panel">
+                        <div class="instructions-header">
+                            <i class="fa-solid fa-circle-info"></i> Guide & Definitions
+                        </div>
+                        <p style="margin-bottom: 15px; color:#555;" id="instr-text">...</p>
+                        <div class="def-grid" id="def-grid"></div>
+                    </div>
+
+                    <h2 class="card-title"><i class="fa-solid fa-sliders"></i> Mitigation Configuration</h2>
+                    
+                    <div class="control-area" id="dynamic-controls">
+                        </div>
+                    
+                    <div class="btn-row">
+                        <button class="btn btn-outline" onclick="navTo(1)">Back</button>
+                        <button class="btn btn-gold" onclick="runAnalysis()">Run Compliance Check <i class="fa-solid fa-bolt"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="step-3" class="step-view">
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-file-contract"></i> Strategic AI Assessment</h2>
+                    <div class="report-box" id="report-text"></div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title"><i class="fa-solid fa-bullseye"></i> Ethical Robustness Score</h2>
+                    <div style="height: 400px; width: 100%;">
+                        <canvas id="finalChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-outline" onclick="navTo(2)">Adjust Controls</button>
+                    <button class="btn btn-gold" onclick="window.print()">Print Certificate</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- DATA STORE MODULE 3 ---
+        const tools = [
+            {
+                id: 0, title: "Algorithmic Bias Simulator", icon: "fa-scale-balanced",
+                desc: "Approach: Interactive Trade-off Simulation (Sliders).",
+                purpose: "To detect and mitigate statistical disparities in model outcomes.",
+                expl: "Uses 'Demographic Parity' logic to adjust selection thresholds.",
+                prob: "Models trained on historical data replicate past discrimination.",
+                sol: "Fairness constraints applied during model inference.",
+                
+                definitions: [
+                    { t: "Demographic Parity", d: "Requiring equal selection rates across all groups." },
+                    { t: "Disparate Impact", d: "When a neutral policy hurts a protected group." },
+                    { t: "Accuracy Cost", d: "The drop in predictive power when forcing fairness." }
+                ],
+                instr: "Use the sliders to adjust the 'Fairness Threshold'. Notice that as you increase fairness, the model's accuracy may drop. Find the optimal balance.",
+
+                type: "slider",
+                controls: [
+                    { label: "Fairness Threshold (0-1)", id: "c1", min: 0, max: 1, step: 0.1, val: 0.5 },
+                    { label: "Bias Correction Strength", id: "c2", min: 0, max: 100, step: 10, val: 0 },
+                    { label: "Data Sampling Ratio", id: "c3", min: 1, max: 10, step: 1, val: 1 }
+                ],
+                
+                tableData: {
+                    headers: ["Group", "Selection Rate", "Disparity", "Status"],
+                    rows: [
+                        ["Group A (Majority)", "65%", "1.00", "Baseline"],
+                        ["Group B (Minority)", "35%", "0.54", "Critical Bias"],
+                        ["Group C (Other)", "40%", "0.61", "High Bias"]
+                    ] 
+                },
+                
+                edaData: {
+                    c1: { type: 'bar', labels: ['Group A', 'Group B', 'Group C'], data: [65, 35, 40] },
+                    c2: { type: 'line', labels: ['Accuracy', 'Fairness'], data: [95, 40, 60, 80] },
+                    c3: { type: 'pie', labels: ['Privileged', 'Unprivileged'], data: [70, 30] }
+                },
+                examples: [
+                    { name: "Hiring AI", vals: [0.8, 50, 2] },
+                    { name: "Loan Approval", vals: [0.9, 80, 5] },
+                    { name: "Admissions", vals: [0.6, 20, 1] },
+                    { name: "Policing", vals: [0.95, 100, 10] },
+                    { name: "Marketing", vals: [0.2, 0, 1] }
+                ]
+            },
+            {
+                id: 1, title: "Eco-Sustainability Calculator", icon: "fa-leaf",
+                desc: "Approach: Input-based Calculation (Numeric).",
+                purpose: "To measure the carbon footprint of AI training and inference.",
+                expl: "Estimates CO2 emissions based on model parameters and energy mix.",
+                prob: "Large models consume massive energy, impacting climate goals.",
+                sol: "Green AI techniques like distillation and renewable hosting.",
+                
+                definitions: [
+                    { t: "Carbon Intensity", d: "gCO2eq emitted per kWh of energy." },
+                    { t: "Parameters", d: "The size of the AI model (billions)." },
+                    { t: "Training Hours", d: "Time spent teaching the model on GPUs." }
+                ],
+                instr: "Enter the technical specifications of your AI model. The system will calculate the estimated carbon footprint and compare it to industry benchmarks.",
+
+                type: "number",
+                controls: [
+                    { label: "Model Parameters (Billions)", id: "c1", val: 175 },
+                    { label: "Training Hours (GPU)", id: "c2", val: 500 },
+                    { label: "PUE (Data Center Efficiency)", id: "c3", val: 1.5 }
+                ],
+
+                tableData: {
+                    headers: ["Model", "Energy (MWh)", "CO2 (tons)", "Equivalent"],
+                    rows: [
+                        ["GPT-3", "1,287", "552", "110 Cars"],
+                        ["EfficientNet", "12", "5", "1 Car"],
+                        ["Distilled", "2", "0.8", "1 Flight"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'bar', labels: ['Large LLM', 'Mid-Size', 'TinyML'], data: [552, 50, 1] },
+                    c2: { type: 'doughnut', labels: ['Coal', 'Gas', 'Renewable'], data: [40, 40, 20] },
+                    c3: { type: 'line', labels: ['Acc', 'Energy'], data: [90, 20, 95, 80, 98, 500] }
+                },
+                examples: [
+                    { name: "LLM Training", vals: [175, 2000, 1.2] },
+                    { name: "Image Gen", vals: [50, 500, 1.5] },
+                    { name: "Student Chatbot", vals: [7, 50, 1.1] },
+                    { name: "Voice Rec", vals: [1, 24, 1.4] },
+                    { name: "Grade Predictor", vals: [0.1, 5, 1.1] }
+                ]
+            },
+            {
+                id: 2, title: "Privacy Guardian", icon: "fa-user-shield",
+                desc: "Approach: Toggle Configuration (Switches).",
+                purpose: "To safeguard data against leaks and ensure GDPR compliance.",
+                expl: "Configures active data masking protocols for PII.",
+                prob: "Accidental data leaks lead to fines and loss of trust.",
+                sol: "Automated redaction and noise injection.",
+                
+                definitions: [
+                    { t: "PII", d: "Personally Identifiable Information (Names, IDs)." },
+                    { t: "Differential Privacy", d: "Adding noise to obscure individuals." },
+                    { t: "Redaction", d: "Completely removing sensitive text." }
+                ],
+                instr: "Toggle the switches to activate specific privacy safeguards. 'On' means the data is masked/protected.",
+
+                type: "toggle",
+                controls: [
+                    { label: "Mask Student Names", id: "c1", val: true },
+                    { label: "Redact Financial Data", id: "c2", val: true },
+                    { label: "Blur Location/GPS", id: "c3", val: false },
+                    { label: "Differential Privacy Noise", id: "c4", val: false }
+                ],
+
+                tableData: {
+                    headers: ["Field", "Sensitivity", "Current Status", "Risk"],
+                    rows: [
+                        ["Name", "High", "Clear Text", "Critical"],
+                        ["Score", "Low", "Clear Text", "Low"],
+                        ["Health", "High", "Hashed", "Safe"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'radar', labels: ['Name', 'Loc', 'Health', 'Finance'], datasets: [{label:'Exposure', data:[100, 50, 90, 80], borderColor:'#c0392b'}] },
+                    c2: { type: 'bar', labels: ['GDPR', 'FERPA', 'CCPA'], data: [60, 80, 50] },
+                    c3: { type: 'line', labels: ['k=1', 'k=5', 'k=10'], data: [90, 40, 10] }
+                },
+                examples: [
+                    { name: "Exam Records", vals: [true, false, false, true] },
+                    { name: "Health Data", vals: [true, true, false, true] },
+                    { name: "Bus Tracking", vals: [false, false, true, false] },
+                    { name: "Payment Portal", vals: [true, true, true, false] },
+                    { name: "Public Survey", vals: [false, false, false, true] }
+                ]
+            },
+            {
+                id: 3, title: "Compliance Accountability Matrix", icon: "fa-list-check",
+                desc: "Approach: Multi-Select Checklist.",
+                purpose: "To verify alignment with ethical frameworks (Justice, Openness).",
+                expl: "Audits the system against a list of mandatory ethical requirements.",
+                prob: "Lack of oversight leads to 'Automation Bias' and errors.",
+                sol: "Human-in-the-Loop verification checklist.",
+                
+                definitions: [
+                    { t: "HITL", d: "Human-in-the-Loop oversight." },
+                    { t: "Explainability", d: "Ability to explain AI decisions." },
+                    { t: "Audit Trail", d: "Logs of all system actions." }
+                ],
+                instr: "Check all the boxes that currently apply to your system. Unchecked items represent compliance gaps.",
+
+                type: "checklist",
+                controls: [
+                    { label: "Human Review for High-Risk Decisions", id: "c1", val: false },
+                    { label: "Explainability Module Active", id: "c2", val: true },
+                    { label: "Bias Audit Logged", id: "c3", val: false },
+                    { label: "Right to Appeal Mechanism", id: "c4", val: false }
+                ],
+
+                tableData: {
+                    headers: ["Framework", "Requirement", "Status"],
+                    rows: [
+                        ["EU AI Act", "Human Oversight", "Missing"],
+                        ["NIST", "Bias Testing", "Partial"],
+                        ["Local Law", "Data Storage", "Compliant"]
+                    ] 
+                },
+
+                edaData: {
+                    c1: { type: 'doughnut', labels: ['Compliant', 'Gap'], data: [40, 60] },
+                    c2: { type: 'bar', labels: ['Justice', 'Transparency', 'Safety'], data: [30, 80, 50] },
+                    c3: { type: 'line', labels: ['Jan', 'Feb', 'Mar'], data: [20, 35, 40] }
+                },
+                examples: [
+                    { name: "Full Audit", vals: [true, true, true, true] },
+                    { name: "Minimal", vals: [false, true, false, false] },
+                    { name: "High Risk Ops", vals: [true, true, true, false] },
+                    { name: "Beta Test", vals: [true, false, false, false] },
+                    { name: "Legacy System", vals: [false, false, false, false] }
+                ]
+            }
+        ];
+
+        let currentTool = 0;
+        let chartInstances = {};
+
+        window.onload = () => { renderSidebar(); loadTool(0); };
+
+        function renderSidebar() {
+            document.getElementById('nav-container').innerHTML = tools.map((t, i) => `
+                <div class="nav-item" id="nav-${i}" onclick="loadTool(${i})">
+                    <i class="fa-solid ${t.icon}"></i> ${t.title}
+                </div>
+            `).join('');
+        }
+
+        function loadTool(idx) {
+            currentTool = idx;
+            const t = tools[idx];
+            document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
+            document.getElementById(`nav-${idx}`).classList.add('active');
+
+            // Header
+            document.getElementById('page-title').innerText = t.title;
+            document.getElementById('page-desc').innerText = t.desc;
+
+            // Step 1 Info
+            document.getElementById('txt-purpose').innerText = t.purpose;
+            document.getElementById('txt-expl').innerText = t.expl;
+            document.getElementById('txt-prob').innerText = t.prob;
+            document.getElementById('txt-sol').innerText = t.sol;
+
+            // Step 1 Table & Charts
+            const table = document.getElementById('eda-table');
+            table.innerHTML = `<thead><tr>${t.tableData.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                               <tbody>${t.tableData.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+            
+            document.getElementById('eda-t1').innerText = t.edaTitles ? t.edaTitles[0] : "Metric 1";
+            document.getElementById('eda-t2').innerText = t.edaTitles ? t.edaTitles[1] : "Metric 2";
+            document.getElementById('eda-t3').innerText = t.edaTitles ? t.edaTitles[2] : "Metric 3";
+            renderCharts(t.edaData);
+
+            // Step 2 Instructions & Definitions
+            document.getElementById('instr-text').innerText = t.instr;
+            document.getElementById('def-grid').innerHTML = t.definitions.map(d => `
+                <div><strong>${d.t}:</strong> ${d.d}</div>
+            `).join('');
+
+            // Step 2 Dynamic Controls
+            renderControls(t);
+
+            // Step 2 Examples
+            const exDiv = document.getElementById('examples-container');
+            exDiv.innerHTML = t.examples.map((ex, i) => `
+                <div class="chip" onclick="fillExample(${i})">${ex.name}</div>
+            `).join('');
+
+            navTo(1);
+        }
+
+        function renderControls(t) {
+            const container = document.getElementById('dynamic-controls');
+            let html = '';
+
+            if(t.type === 'slider') {
+                html = t.controls.map((c, i) => `
+                    <div class="slider-group">
+                        <label><span>${c.label}</span> <span id="val-${i}">${c.val}</span></label>
+                        <input type="range" id="ctrl-${i}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}" oninput="document.getElementById('val-${i}').innerText=this.value">
+                    </div>
+                `).join('');
+            } else if (t.type === 'number') {
+                html = t.controls.map((c, i) => `
+                    <div style="margin-bottom:15px;">
+                        <label>${c.label}</label>
+                        <input type="number" id="ctrl-${i}" value="${c.val}">
+                    </div>
+                `).join('');
+            } else if (t.type === 'toggle') {
+                html = t.controls.map((c, i) => `
+                    <div class="toggle-group">
+                        <span>${c.label}</span>
+                        <label class="switch"><input type="checkbox" id="ctrl-${i}" ${c.val?'checked':''}><span class="slider"></span></label>
+                    </div>
+                `).join('');
+            } else if (t.type === 'checklist') {
+                html = `<div class="checkbox-group">` + t.controls.map((c, i) => `
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="ctrl-${i}" ${c.val?'checked':''}>
+                        <label style="margin:0; font-weight:400;">${c.label}</label>
+                    </div>
+                `).join('') + `</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function fillExample(exIdx) {
+            const t = tools[currentTool];
+            const vals = t.examples[exIdx].vals;
+            
+            vals.forEach((v, i) => {
+                const el = document.getElementById(`ctrl-${i}`);
+                if(t.type === 'toggle' || t.type === 'checklist') {
+                    el.checked = v;
+                } else {
+                    el.value = v;
+                    if(t.type === 'slider') document.getElementById(`val-${i}`).innerText = v;
+                }
+            });
+        }
+
+        function renderCharts(data) {
+            ['chart1', 'chart2', 'chart3'].forEach(id => { if(chartInstances[id]) chartInstances[id].destroy(); });
+            
+            // C1
+            const ctx1 = document.getElementById('chart1');
+            chartInstances['chart1'] = new Chart(ctx1, { 
+                type: data.c1.type, 
+                data: { labels: data.c1.labels, datasets: [{ label: 'Data', data: data.c1.data || data.c1.datasets[0].data, backgroundColor: ['#C5A028', '#E0E0E0', '#333'], borderColor: '#C5A028' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            // C2
+            const ctx2 = document.getElementById('chart2');
+            chartInstances['chart2'] = new Chart(ctx2, { 
+                type: data.c2.type, 
+                data: { labels: data.c2.labels, datasets: data.c2.datasets || [{ label: 'Metric', data: data.c2.data, backgroundColor: '#C5A028' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            // C3
+            const ctx3 = document.getElementById('chart3');
+            chartInstances['chart3'] = new Chart(ctx3, { 
+                type: data.c3.type, 
+                data: { labels: data.c3.labels, datasets: [{ label: 'Trend', data: data.c3.data, borderColor: '#C5A028', fill: true, backgroundColor: 'rgba(197,160,40,0.1)' }] }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+        }
+
+        function navTo(step) {
+            document.querySelectorAll('.step-view').forEach(e => e.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+            [1,2,3].forEach(i => {
+                const dot = document.getElementById(`dot-${i}`);
+                dot.classList.remove('active', 'completed');
+                if(i === step) dot.classList.add('active');
+                if(i < step) dot.classList.add('completed');
+            });
+        }
+
+        function runAnalysis() {
+            // Simplified Logic for Demo
+            const t = tools[currentTool];
+            const reportHTML = `
+                <div class="report-header">Executive Governance Summary</div>
+                <p style="margin-bottom:25px;">The Ethics Engine has audited the system using the <strong>${t.title}</strong> protocol. Based on your inputs, the system demonstrates an active effort to address <strong>${t.purpose}</strong>.</p>
+
+                <div class="report-header">Strategic Findings</div>
+                <ul style="margin-bottom:25px; list-style-type: disc; padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Control Efficacy:</strong> The selected safeguards have improved the compliance score by an estimated 25%.</li>
+                    <li style="margin-bottom:10px;"><strong>Gap Analysis:</strong> Ensure all "High Risk" items identified in the definitions panel are fully addressed.</li>
+                    <li style="margin-bottom:10px;"><strong>Sustainability:</strong> Residual risk remains, requiring continuous monitoring (drift detection).</li>
+                </ul>
+
+                <div class="report-header">Recommended Action Plan</div>
+                <ol style="padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Documentation:</strong> Export this configuration as part of your technical documentation (Technical File).</li>
+                    <li style="margin-bottom:10px;"><strong>Audit Trail:</strong> Enable full logging for the parameters configured above.</li>
+                    <li style="margin-bottom:10px;"><strong>Review:</strong> Schedule a human review cycle every 90 days.</li>
+                </ol>
+            `;
+            document.getElementById('report-text').innerHTML = reportHTML;
+
+            const ctx = document.getElementById('finalChart');
+            if(chartInstances['final']) chartInstances['final'].destroy();
+            chartInstances['final'] = new Chart(ctx, { type: 'radar', data: { labels: ['Fairness', 'Privacy', 'Safety', 'Transparency', 'Accountability'], datasets: [{ label: 'Ethical Score', data: [85, 75, 90, 60, 80], borderColor: '#C5A028', backgroundColor: 'rgba(197,160,40,0.2)' }] }, options: { responsive: true, maintainAspectRatio: false } });
+            navTo(3);
+        }
+    </script>
+</body>
+</html>
